@@ -109,6 +109,7 @@ jobs:
           ONEDRIVE_COMPRAS_2627: ${{ secrets.ONEDRIVE_COMPRAS_2627 }}
           ONEDRIVE_COTIZADOR_2627: ${{ secrets.ONEDRIVE_COTIZADOR_2627 }}
           CLAVE_DATOS: ${{ secrets.CLAVE_DATOS }}
+          DEMANDA_TOKEN: ${{ secrets.DEMANDA_TOKEN }}
 
       - name: Subir index.html actualizado
         if: steps.gate.outputs.run == 'si'

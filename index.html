@@ -114,6 +114,65 @@ select option{background:var(--s);color:var(--t);}
 }
 /* Modo privado: oculta margenes, ganancias y costos (toggle "Ocultar ganancias") */
 body.priv-on .priv{display:none !important;}
+/* ===== Pestaña Demanda (prefijo dm-) ===== */
+.dm-alerta{display:flex;gap:14px;align-items:flex-start;background:var(--rl);border:1px solid rgba(224,86,86,.45);border-radius:12px;padding:12px 16px;margin-bottom:14px;cursor:pointer;}
+.dm-ic{font-size:22px;line-height:1;}
+.dm-tt{font-weight:600;font-size:16px;}
+.dm-sb{font-size:13px;color:var(--t2);margin-top:3px;}
+.dm-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px;}
+.dm-chip{font-size:12.5px;padding:4px 10px;border-radius:8px;background:rgba(0,0,0,.25);border:1px solid var(--bd2);}
+.dm-chip b{color:#ff8a8a;}
+.dm-ver{margin-left:auto;font-size:13px;color:#ff9b9b;white-space:nowrap;align-self:center;}
+.dm-kg{grid-template-columns:repeat(4,1fr) !important;margin-bottom:14px;}
+.dm-kpi{cursor:pointer;user-select:none;}
+.dm-act{outline:2px solid var(--t2);}
+.dm-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;}
+.dm-tools input{background:var(--bg);color:var(--t);border:1px solid var(--bd2);border-radius:8px;padding:9px 12px;font-size:15px;font-family:'DM Sans',sans-serif;width:300px;max-width:100%;}
+.dm-btn{background:var(--s2);color:var(--t);border:1px solid var(--bd2);border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.dm-btn.dm-on{background:var(--t);color:var(--bg);}
+.dm-btn.dm-peligro{border-color:rgba(224,86,86,.5);color:#ff9b9b;}
+.dm-btn.dm-ok{background:var(--g);border-color:var(--g);color:#fff;}
+.dm-nota{font-size:12.5px;color:var(--t3);}
+.dm-tabla tr.dm-fila{cursor:pointer;}
+.dm-tabla tr.dm-fila:hover td{background:rgba(255,255,255,.03);}
+.dm-ing{font-weight:600;}
+.dm-mem{font-size:12px;color:var(--t3);margin-top:2px;}
+.dm-sub{font-size:12px;color:var(--t3);}
+.dm-av{display:flex;align-items:center;gap:8px;justify-content:flex-end;}
+.dm-bar{width:70px;height:6px;border-radius:3px;background:var(--s2);overflow:hidden;}
+.dm-bar i{display:block;height:100%;}
+.dm-st{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:7px;white-space:nowrap;}
+.dm-rojo{background:var(--rl);color:#ff8a8a;}.dm-amarillo{background:var(--al);color:#f0b45c;}
+.dm-ritmo{background:var(--bl);color:#8ab8ef;}.dm-ok{background:var(--gl);color:#5fc796;}
+.dm-desc{background:var(--s2);color:var(--t2);}
+.dm-st.dm-ok{border:0;}
+.dm-det>td{background:var(--s2);padding:12px 16px 16px;}
+.dm-dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;}
+.dm-det table{font-size:13px;}
+.dm-dtit{font-size:12px;color:var(--t2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;}
+.dm-acc{margin-top:14px;padding-top:12px;border-top:1px solid var(--bd);}
+.dm-q{font-size:13.5px;color:var(--t2);margin-bottom:8px;}
+.dm-motivos{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+.dm-motivos label{display:flex;align-items:center;gap:6px;font-size:14px;background:var(--s);border:1px solid var(--bd2);border-radius:8px;padding:7px 10px;cursor:pointer;}
+.dm-motivos input{accent-color:var(--g);}
+.dm-tj{border:1px solid var(--bd2);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--s);cursor:pointer;}
+.dm-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;}
+.dm-big{display:flex;gap:16px;margin-top:10px;}
+.dm-big>div{flex:1;}
+.dm-lb{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--t3);}
+.dm-vl{font-size:17px;font-weight:600;margin-top:2px;}
+.dm-sm{font-size:12.5px;color:var(--t3);margin-top:8px;}
+.dm-detm{margin-top:12px;padding-top:12px;border-top:1px solid var(--bd);cursor:default;}
+.dm-pl{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:6px 0;border-bottom:1px solid var(--bd);}
+.dm-pl span:last-child{color:var(--t2);text-align:right;}
+.dm-expl{font-size:13px;color:var(--t2);margin-top:14px;line-height:1.55;}
+.dm-expl b{color:var(--t);}
+@media(max-width:820px){
+  .dm-kg{grid-template-columns:1fr 1fr !important;gap:10px;}
+  .dm-ver{display:none;}.dm-chip:nth-child(n+3){display:none;}
+  .dm-tools input{width:100%;}
+}
+
 body.priv-on #btnPriv{background:var(--g);color:#fff;}
 
 /* ===== PENDIENTES DE ENTREGA ===== */
@@ -159,6 +218,7 @@ body.priv-on #btnPriv{background:var(--g);color:#fff;}
   </div>
   <div class="mn">
     <div class="kg" id="kg"></div>
+    <div id="demAlerta" style="display:none"></div>
     <div class="tabwrap">
       <button class="tab on" data-t="res">Resumen</button>
       <button class="tab" data-t="cli">Clientes</button>
@@ -169,6 +229,7 @@ body.priv-on #btnPriv{background:var(--g);color:#fff;}
       <button class="tab" data-t="prov">Pago Proveedores</button>
       <button class="tab" data-t="cond">Condiciones</button>
       <button class="tab" data-t="stk">Stock & PPP</button>
+      <button class="tab" data-t="dem" id="btnDem" style="display:none;">Demanda</button>
       <button class="tab" data-t="saldoAA" id="btnSaldoAA" style="display:none;">Saldos AA</button>
       <button class="tab priv" data-t="sen">Sensibilidad</button>
     </div>
@@ -181,6 +242,7 @@ body.priv-on #btnPriv{background:var(--g);color:#fff;}
     <div class="tc" id="t-com"></div>
     <div class="tc" id="t-cond"></div>
     <div class="tc" id="t-stk"></div>
+    <div class="tc" id="t-dem"></div>
     <div class="tc" id="t-sen"></div>
     <div class="tc" id="t-prov"></div>
   </div>
@@ -567,6 +629,7 @@ function buildDash(rows,ppp,dC){
   tabSen();
   tabProv(dC||null);
   tabSaldoAA();
+  try{tabDem();}catch(e){console.error("Demanda:",e);}
   // Listeners de pestanas: solo una vez (buildDash puede re-ejecutarse con el toggle)
   if(!window._tabsBound){
     window._tabsBound=true;
@@ -1377,6 +1440,274 @@ function recalcSen(){
 }
 
 // ── TAB: PROVEEDORES ─────────────────────────────────────────
+// ── TAB: DEMANDA (previsión según la campaña anterior) ────────
+// Compara con lo vendido en la MISMA FECHA de la campaña anterior y avisa si el
+// stock disponible no alcanza para la demanda de los próximos 45 días.
+// Solo lee datos: no modifica ningún cálculo de las otras pestañas.
+// Descartes: se guardan en un Apps Script de Diego (si está configurado) para
+// que valgan en todos sus dispositivos; si no, quedan en este dispositivo.
+var DEM={H:45,ROJO:22,MIN_USD:1000,CAMINO:5,
+  URL:'https://script.google.com/macros/s/AKfycbwz5ncHVdDDfggJXqq6XzG7Xab84GBdduW7SFC7Jrhhbb1ijzvixF4zR2Z9PXNQI3UWJQ/exec',
+  LSK:'ls_dem_descartes',desc:{},modo:'local',abierto:null,filtro:'todos',verDesc:false,res:null,err:''};
+var DEM_MOTIVOS=['Cambiamos de marca','Demanda excepcional el año pasado','No lo reponemos más','Otro'];
+var DEM_EST={rojo:'Reponer',amarillo:'Atención',ritmo:'Ritmo bajo',ok:'Cubierto',desc:'Descartado'};
+var DEM_MESES=['Jul','Ago','Sep','Oct','Nov','Dic','Ene','Feb','Mar','Abr','May','Jun'];
+
+function demDia(d){return d?Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5):null;}
+function demFmtDia(n){var d=new Date(n*864e5);return (''+d.getUTCDate()).padStart(2,'0')+'/'+(''+(d.getUTCMonth()+1)).padStart(2,'0');}
+function demEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+// Agrupa por ingrediente activo + concentración (de la descripción del COTIZADOR)
+function demClave(pro){
+  var d=getDesc(pro);
+  var t=' '+String(d||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')+' ';
+  t=t.split('fluroxipyr').join('fluroxipir').split('micro emulsion').join(' ').split(' me ').join(' ').split('susp. concent').join(' ');
+  if(t.indexOf('%')<0)return{k:'P:'+pro,nom:pro,ing:false};
+  var partes=[];
+  t.split('+').forEach(function(p){
+    var m=p.match(/([a-z0-9][a-z0-9,\-\. ]*?[a-z])\s*(\d+(?:[.,]\d+)?)\s*%/);
+    if(m)partes.push([m[1].replace(/\s+/g,' ').replace(/^[\s\-.,]+|[\s\-.,]+$/g,''),m[2].replace('.',',')]);
+  });
+  if(!partes.length)return{k:'P:'+pro,nom:pro,ing:false};
+  partes.sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:(a[1]<b[1]?-1:a[1]>b[1]?1:0);});
+  var k=partes.map(function(p){return p[0]+' '+p[1]+'%';}).join(' + ');
+  var nom=partes.map(function(p){return p[0].charAt(0).toUpperCase()+p[0].slice(1)+' '+p[1]+'%';}).join(' + ').split('2,4d').join('2,4D');
+  return{k:'I:'+k,nom:nom,ing:true};
+}
+
+function demCalcular(){
+  var cur=window._campActual,prev=campAnterior(cur);
+  if(!prev||!APP_DATA.campanas[prev]||!(APP_DATA.campanas[prev].ventas||[]).length)return null;
+  var hoyD=window._demHoy?new Date(window._demHoy):new Date();
+  var hoy=demDia(hoyD);
+  var aaD=new Date(hoyD.getFullYear()-1,hoyD.getMonth(),hoyD.getDate());var aa=demDia(aaD);
+  var V6=(window._allRows||[]).map(function(r){return{p:r.pro.toUpperCase(),f:demDia(r.fecha),m:r.fecha?r.fecha.getMonth():null,v:r.vol};});
+  var V5=(parseVentas(APP_DATA.campanas[prev].ventas||[],{})||[]).map(function(r){return{p:r.pro.toUpperCase(),f:demDia(r.fecha),m:r.fecha?r.fecha.getMonth():null,v:r.vol};});
+  var stock=buildStockReal(window._dStk||null)||{};
+  var pend={};var pi=pendInfo(window._allRows||[]);
+  Object.keys(pi.prod||{}).forEach(function(k){pend[k]=pi.prod[k].nd||0;});
+  // Compras de los últimos días que todavía no ingresaron al stock
+  var camino={},ingresos=[];
+  try{
+    var d=window._dStk||[],hr=-1,ix={};
+    for(var i=0;i<20&&i<d.length;i++){var h=d[i]||[],t={};for(var j=0;j<h.length;j++){var kk=norm(h[j]);if(kk&&t[kk]===undefined)t[kk]=j;}
+      if(t.PRODUCTO!==undefined&&t.VOLUMEN!==undefined){hr=i;ix=t;break;}}
+    var fc=ix['FECHA MOVIMIENTO']!==undefined?ix['FECHA MOVIMIENTO']:ix.FECHA;
+    if(hr>=0)for(var i=hr+1;i<d.length;i++){var r=d[i]||[],v=n(r[ix.VOLUMEN]);if(v>0&&r[ix.PRODUCTO])ingresos.push({p:String(r[ix.PRODUCTO]).trim().toUpperCase(),f:fc!==undefined?demDia(toDate(r[fc])):null,v:v,u:false});}
+  }catch(e){ingresos=[];}
+  var dC=APP_DATA.campanas[cur].compras||[],chr=-1;
+  for(var i=0;i<30&&i<dC.length;i++){if(norm((dC[i]||[])[3])==='PRODUCTO'){chr=i;break;}}
+  if(chr>=0)for(var i=chr+1;i<dC.length;i++){
+    var r=dC[i]||[];if(!r[3])continue;
+    var p=String(r[3]).trim().toUpperCase(),v=n(r[11]),f=demDia(toDate(r[1]));
+    if(v<=0||f===null||hoy-f>DEM.CAMINO||f>hoy)continue;
+    var hit=null;for(var j=0;j<ingresos.length;j++){var x=ingresos[j];if(!x.u&&x.p===p&&Math.abs(x.v-v)<0.01&&x.f!==null&&x.f>=f){hit=x;break;}}
+    if(hit)hit.u=true;else camino[p]=(camino[p]||0)+v;
+  }
+  // Costo c/IVA (campaña actual; si no hubo compras, la anterior)
+  var costo={};
+  try{var c1=buildPPP(dC)._civa||{};Object.keys(c1).forEach(function(k){costo[k.toUpperCase()]=c1[k];});}catch(e){}
+  try{var c0=buildPPP(APP_DATA.campanas[prev].compras||[])._civa||{};Object.keys(c0).forEach(function(k){if(costo[k.toUpperCase()]===undefined)costo[k.toUpperCase()]=c0[k];});}catch(e){}
+
+  var prods={};
+  V5.concat(V6).forEach(function(x){prods[x.p]=1;});Object.keys(stock).forEach(function(p){prods[p]=1;});
+  var G={};
+  Object.keys(prods).forEach(function(p){
+    if(p.indexOf('INTERESES')===0)return;
+    var c=demClave(p);var g=G[c.k]||(G[c.k]={k:c.k,nombre:c.nom,ing:c.ing,prods:[]});
+    var o={p:p,aa_tot:0,aa_hasta:0,act:0,d45:0,stock:stock[p]||0,pend:pend[p]||0,camino:camino[p]||0,costo:costo[p]||0,desc:!!getDesc(p)};
+    V5.forEach(function(x){if(x.p!==p)return;o.aa_tot+=x.v;if(x.f!==null&&x.f<=aa)o.aa_hasta+=x.v;if(x.f!==null&&x.f>aa&&x.f<=aa+DEM.H)o.d45+=x.v;});
+    V6.forEach(function(x){if(x.p===p)o.act+=x.v;});
+    g.prods.push(o);
+  });
+  var filas=[];
+  Object.keys(G).forEach(function(k){
+    var g=G[k],P=g.prods;var S=function(c){return P.reduce(function(s,o){return s+o[c];},0);};
+    if(S('aa_tot')<=0&&S('act')<=0)return;
+    var f={k:k,nombre:g.nombre,ing:g.ing,prods:P.sort(function(a,b){return(b.aa_tot+b.act)-(a.aa_tot+a.act);}),
+      aa_tot:S('aa_tot'),aa_hasta:S('aa_hasta'),act:S('act'),d45:S('d45'),stock:S('stock'),pend:S('pend'),camino:S('camino')};
+    f.disp=f.stock-f.pend+f.camino;
+    var set={};P.forEach(function(o){set[o.p]=1;});
+    var diario={};V5.forEach(function(x){if(set[x.p]&&x.f!==null&&x.f>aa&&x.f<=aa+DEM.H)diario[x.f]=(diario[x.f]||0)+x.v;});
+    var acum=0;f.quiebre_d=null;
+    for(var i=1;i<=DEM.H;i++){acum+=diario[aa+i]||0;if(acum>Math.max(f.disp,0)+1e-9){f.quiebre_d=i;break;}}
+    f.quiebre=f.quiebre_d?demFmtDia(hoy+f.quiebre_d):null;
+    f.falt=Math.max(0,f.d45-Math.max(f.disp,0));
+    var cs=P.filter(function(o){return o.costo>0;});
+    f.falt_usd=f.falt*(cs.length?cs.reduce(function(s,o){return s+o.costo;},0)/cs.length:0);
+    var ritmo=f.aa_hasta>=200&&f.act<0.5*f.aa_hasta,rel=f.falt_usd>=DEM.MIN_USD;
+    f.est=(rel&&f.quiebre_d!==null&&f.quiebre_d<=DEM.ROJO)?'rojo':(rel&&f.falt>0)?'amarillo':ritmo?'ritmo':'ok';
+    f.m5=[0,0,0,0,0,0,0,0,0,0,0,0];f.m6=[0,0,0,0,0,0,0,0,0,0,0,0];
+    V5.forEach(function(x){if(set[x.p]&&x.m!==null)f.m5[(x.m+6)%12]+=x.v;});
+    V6.forEach(function(x){if(set[x.p]&&x.m!==null)f.m6[(x.m+6)%12]+=x.v;});
+    filas.push(f);
+  });
+  var ord={rojo:0,amarillo:1,ritmo:2,ok:3};
+  filas.sort(function(a,b){return ord[a.est]-ord[b.est]||b.falt_usd-a.falt_usd||b.aa_tot-a.aa_tot;});
+  var sinDesc=[];Object.keys(G).forEach(function(k){G[k].prods.forEach(function(o){if(!o.desc&&(o.aa_tot||o.act||o.stock>0))sinDesc.push(o.p);});});
+  return{filas:filas,prev:prev,aaTxt:demFmtDia(aa)+'/'+aaD.getFullYear(),sinDesc:sinDesc.sort()};
+}
+
+// ── Descartes (sincronizados con el Apps Script) ──
+function demToken(){return(APP_DATA&&APP_DATA.demanda_token)||'';}
+function demSyncOn(){return DEM.URL.indexOf('https://')===0&&!!demToken();}
+function demLeerLocal(){try{DEM.desc=JSON.parse(localStorage.getItem(DEM.LSK)||'{}')||{};}catch(e){DEM.desc={};}}
+function demGuardarLocal(){try{localStorage.setItem(DEM.LSK,JSON.stringify(DEM.desc));}catch(e){}}
+function demApi(body){
+  body.token=demToken();
+  return fetch(DEM.URL,{method:'POST',body:JSON.stringify(body)}).then(function(r){return r.json();})
+    .then(function(j){if(!j||!j.ok)throw new Error((j&&j.error)||'error');return j.descartes||{};});
+}
+function demSincronizar(){
+  if(!demSyncOn()){DEM.modo='local';return;}
+  demApi({accion:'listar'}).then(function(d){DEM.desc=d;DEM.modo='sync';demGuardarLocal();demPintar();})
+    .catch(function(){DEM.modo='error';demPintar();});
+}
+function demCambiar(f,accion,motivo){
+  var antes=JSON.stringify(DEM.desc);
+  if(accion==='descartar')DEM.desc[f.k]={motivo:motivo,nombre:f.nombre,fecha:new Date().toLocaleDateString('es-PY')};
+  else delete DEM.desc[f.k];
+  DEM.abierto=null;DEM.err='';
+  if(!demSyncOn()){demGuardarLocal();demPintar();return;}
+  demPintar();
+  demApi({accion:accion,k:f.k,motivo:motivo||'',nombre:f.nombre}).then(function(d){DEM.desc=d;DEM.modo='sync';demGuardarLocal();demPintar();})
+    .catch(function(){DEM.desc=JSON.parse(antes);DEM.err='No se pudo guardar el cambio en Google. Revisá la conexión y probá de nuevo.';demPintar();});
+}
+
+// ── Dibujo ──
+function demEsDesc(f){return !!DEM.desc[f.k];}
+function demEstado(f){return demEsDesc(f)?'desc':f.est;}
+function demMovil(){return window.matchMedia&&window.matchMedia('(max-width:820px)').matches;}
+function demBadge(f){var e=demEstado(f);return '<span class="dm-st dm-'+e+'">'+DEM_EST[e]+'</span>';}
+function demTit(f){return demEsc(f.ing?f.nombre:f.prods[0].p);}
+function demMem(f){return f.ing?'<div class="dm-mem">'+f.prods.map(function(o){return demEsc(o.p);}).join(' · ')+'</div>':'';}
+function demAv(f){return f.aa_hasta>0?f.act/f.aa_hasta*100:null;}
+function demColAv(p){return p===null?'var(--t3)':p>=80?'var(--g)':p>=50?'var(--a)':'var(--r)';}
+function demAlcanza(f){return f.quiebre?'<b style="color:'+(f.est==='rojo'?'#ff8a8a':'#f0b45c')+'">'+f.quiebre+'</b>':(f.d45?'<span style="color:var(--t3)">+'+DEM.H+' días</span>':'—');}
+function demFalt(f){return f.falt>0?fmt(f.falt)+'<div class="dm-sub priv">$'+fmt(f.falt_usd)+'</div>':'—';}
+
+function demAlerta(){
+  var el=$$('demAlerta');if(!el)return;
+  var R=DEM.res?DEM.res.filas.filter(function(f){return f.est==='rojo'&&!demEsDesc(f);}).sort(function(a,b){return b.falt_usd-a.falt_usd;}):[];
+  if(!R.length){el.innerHTML='';el.style.display='none';return;}
+  el.style.display='';
+  el.innerHTML='<div class="dm-alerta" id="demAlertaBox"><div class="dm-ic">⚠️</div><div><div class="dm-tt">'+R.length+' ingrediente'+(R.length>1?'s':'')+' se quedan sin stock en las próximas 3 semanas</div>'+
+    '<div class="dm-sb">Según lo que se vendió en la campaña anterior en estas mismas fechas.</div>'+
+    '<div class="dm-chips">'+R.slice(0,4).map(function(f){return '<span class="dm-chip">'+demTit(f)+' — hasta <b>'+f.quiebre+'</b> · faltan '+fmt(f.falt)+'</span>';}).join('')+'</div></div>'+
+    '<div class="dm-ver">Ver detalle →</div></div>';
+  $$('demAlertaBox').onclick=function(){DEM.filtro='rojo';DEM.verDesc=false;DEM.abierto=null;var b=$$('btnDem');if(b)b.click();demPintar();window.scrollTo({top:$$('t-dem').getBoundingClientRect().top+window.scrollY-90,behavior:'smooth'});};
+}
+function demVisibles(){
+  var q=(($$('demQ')||{}).value||'').trim().toUpperCase();
+  return DEM.res.filas.map(function(f,i){return[f,i];}).filter(function(x){var f=x[0];
+    return (DEM.verDesc?demEsDesc(f):(!demEsDesc(f)&&(DEM.filtro==='todos'||f.est===DEM.filtro)))&&
+      (!q||f.nombre.toUpperCase().indexOf(q)>=0||f.prods.some(function(o){return o.p.indexOf(q)>=0;}));});
+}
+function demAccion(f){
+  if(demEsDesc(f)){var d=DEM.desc[f.k]||{};
+    return '<div class="dm-acc"><div class="dm-q">Descartado el '+demEsc(d.fecha||'')+' — <b>'+demEsc(d.motivo||'')+'</b>. No suma en la alerta ni en los indicadores.</div>'+
+      '<button class="dm-btn dm-ok" data-dact="restaurar">Volver a alertar</button></div>';}
+  return '<div class="dm-acc"><div class="dm-q">¿Esta alerta no te sirve? Descartala y deja de sumar en el aviso de arriba (podés volver a activarla cuando quieras).</div>'+
+    '<div class="dm-motivos">'+DEM_MOTIVOS.map(function(m,j){return '<label><input type="radio" name="demMot" value="'+m+'"'+(j===0?' checked':'')+'>'+m+'</label>';}).join('')+'</div>'+
+    '<button class="dm-btn dm-peligro" data-dact="descartar">Descartar esta alerta</button></div>';
+}
+function demDetalle(f,mob){
+  var sd=function(o){return o.desc?'':' <span style="color:var(--a);font-size:11px">(sin descripción)</span>';};
+  var prods=mob?
+    f.prods.map(function(o){return '<div class="dm-pl"><span>'+demEsc(o.p)+sd(o)+'</span><span>Stock '+fmt(o.stock)+(o.pend?' · −'+fmt(o.pend)+' pend.':'')+(o.camino?' · +'+fmt(o.camino)+' en camino':'')+'<br>Dem. '+DEM.H+'d '+fmt(o.d45)+' · '+labelCamp(DEM.res.prev)+' total '+fmt(o.aa_tot)+'</span></div>';}).join(''):
+    '<table><thead><tr><th>Producto</th><th class="r">'+labelCamp(DEM.res.prev)+' total</th><th class="r">'+labelCamp(window._campActual)+'</th><th class="r">Dem. '+DEM.H+'d</th><th class="r">Stock</th><th class="r">Pend. entrega</th><th class="r">En camino</th></tr></thead><tbody>'+
+    f.prods.map(function(o){return '<tr><td>'+demEsc(o.p)+sd(o)+'</td><td class="r">'+fmt(o.aa_tot)+'</td><td class="r">'+fmt(o.act)+'</td><td class="r">'+fmt(o.d45)+'</td><td class="r">'+fmt(o.stock)+'</td><td class="r">'+(o.pend?'−'+fmt(o.pend):'—')+'</td><td class="r">'+(o.camino?'+'+fmt(o.camino):'—')+'</td></tr>';}).join('')+'</tbody></table>';
+  var graf='<div class="dm-dtit"'+(mob?' style="margin-top:14px"':'')+'>Ventas por mes — '+labelCamp(DEM.res.prev)+' vs '+labelCamp(window._campActual)+'</div><div style="position:relative;height:'+(mob?190:230)+'px"><canvas id="cDem"></canvas></div>';
+  return mob?'<div class="dm-dtit">Productos</div>'+prods+graf+demAccion(f):
+    '<div class="dm-dgrid"><div><div class="dm-dtit">Productos del grupo</div>'+prods+demAccion(f)+'</div><div>'+graf+'</div></div>';
+}
+function demGrafico(f){
+  dc('cDem');var c=$$('cDem');if(!c||!window.Chart)return;
+  ch['cDem']=new Chart(c,{type:'bar',data:{labels:DEM_MESES,datasets:[
+    {label:labelCamp(DEM.res.prev),data:f.m5,backgroundColor:'rgba(167,173,183,.45)'},{label:labelCamp(window._campActual),data:f.m6,backgroundColor:'#2fa06f'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#a7adb7'}}},
+      scales:{x:{ticks:{color:'#a7adb7'},grid:{display:false}},y:{ticks:{color:'#a7adb7'},grid:{color:'rgba(255,255,255,.07)'}}}}});
+}
+function demPintar(){
+  demAlerta();
+  var box=$$('t-dem');if(!box||!DEM.res)return;
+  var F=DEM.res.filas,A=F.filter(function(f){return !demEsDesc(f);});
+  var faltU=A.filter(function(f){return f.est==='rojo'||f.est==='amarillo';}).reduce(function(s,f){return s+f.falt_usd;},0);
+  var K=[['rojo','Reponer','neg','No alcanza ni para '+DEM.ROJO+' días'],['amarillo','Atención','amb','No alcanza para '+DEM.H+' días'],
+    ['ritmo','Ritmo bajo','','Menos de la mitad que la campaña anterior'],['faltusd','Faltante','','USD a costo, '+DEM.H+' días']];
+  var kp=K.map(function(k){var v=k[0]==='faltusd'?'$'+fmt(faltU):A.filter(function(f){return f.est===k[0];}).length;
+    return '<div class="cc dm-kpi'+(DEM.filtro===k[0]&&!DEM.verDesc?' dm-act':'')+(k[0]==='faltusd'?' priv':'')+'" data-dk="'+k[0]+'"><div class="ccl">'+k[1]+'</div><div class="ccv '+k[2]+'"'+(k[0]==='ritmo'?' style="color:var(--b)"':'')+'>'+v+'</div><div class="ccp">'+k[3]+'</div></div>';}).join('');
+  var nd=F.filter(demEsDesc).length;
+  var V=demVisibles();
+  if(DEM.abierto!==null&&!V.some(function(x){return x[1]===DEM.abierto;}))DEM.abierto=null;
+  var mob=demMovil();
+  var vacio='<div style="text-align:center;color:var(--t3);padding:1.5rem">'+(DEM.verDesc?'No hay alertas descartadas':'Sin resultados')+'</div>';
+  var lista;
+  if(mob){
+    lista=V.map(function(x){var f=x[0],i=x[1],p=demAv(f);
+      return '<div class="dm-tj" data-di="'+i+'"><div class="dm-h"><div><div class="dm-ing">'+demTit(f)+'</div>'+demMem(f)+'</div>'+demBadge(f)+'</div>'+
+        '<div class="dm-big"><div><div class="dm-lb">Alcanza hasta</div><div class="dm-vl">'+demAlcanza(f)+'</div></div><div><div class="dm-lb">Faltante</div><div class="dm-vl">'+demFalt(f)+'</div></div></div>'+
+        '<div class="dm-sm">Demanda '+DEM.H+'d: '+(f.d45?fmt(f.d45):'—')+' · Disponible: '+fmt(f.disp)+' · Avance: '+(p===null?'—':'<span style="color:'+demColAv(p)+'">'+Math.round(p)+'%</span>')+'</div>'+
+        (DEM.abierto===i?'<div class="dm-detm">'+demDetalle(f,true)+'</div>':'')+'</div>';}).join('')||vacio;
+  }else{
+    lista='<div class="tw2"><table class="dm-tabla"><thead><tr><th>Ingrediente activo / productos</th><th class="r">'+labelCamp(DEM.res.prev)+' a esta fecha</th><th class="r">'+labelCamp(window._campActual)+' a esta fecha</th><th class="r">Avance</th>'+
+      '<th class="r">Demanda próx. '+DEM.H+' días</th><th class="r">Disponible</th><th class="r">Alcanza hasta</th><th class="r">Faltante</th><th>Estado</th></tr></thead><tbody>'+
+      (V.map(function(x){var f=x[0],i=x[1],p=demAv(f),c=demColAv(p);
+        var tip='Stock '+fmt(f.stock)+(f.pend?' − pend. entrega '+fmt(f.pend):'')+(f.camino?' + en camino '+fmt(f.camino):'');
+        return '<tr class="dm-fila" data-di="'+i+'"><td><div class="dm-ing">'+demTit(f)+'</div>'+demMem(f)+'</td><td class="r">'+fmt(f.aa_hasta)+'</td><td class="r">'+fmt(f.act)+'</td>'+
+          '<td class="r"><div class="dm-av">'+(p===null?'<span style="color:var(--t3)">—</span>':'<span style="color:'+c+'">'+Math.round(p)+'%</span><div class="dm-bar"><i style="width:'+Math.min(p,100)+'%;background:'+c+'"></i></div>')+'</div></td>'+
+          '<td class="r">'+(f.d45?fmt(f.d45):'—')+'</td><td class="r" title="'+tip+'">'+fmt(f.disp)+((f.pend||f.camino)?' <span style="color:var(--t3);font-size:12px">ⓘ</span>':'')+'</td>'+
+          '<td class="r">'+demAlcanza(f)+'</td><td class="r">'+demFalt(f)+'</td><td>'+demBadge(f)+'</td></tr>'+
+          (DEM.abierto===i?'<tr class="dm-det"><td colspan="9">'+demDetalle(f,false)+'</td></tr>':'');}).join('')||'<tr><td colspan="9">'+vacio+'</td></tr>')+
+      '</tbody></table></div>';
+  }
+  var estadoSync=DEM.modo==='sync'?'':DEM.modo==='error'?'<div class="dm-nota" style="color:var(--a)">⚠ No se pudo conectar con Google: se muestran los descartes guardados en este dispositivo.</div>':
+    '<div class="dm-nota">Los descartes se guardan en este dispositivo.</div>';
+  var q=$$('demQ'),qv=q?q.value:'',foco=q&&document.activeElement===q;
+  box.innerHTML='<div class="cg3 dm-kg">'+kp+'</div>'+
+    '<div class="card"><div class="dm-tools"><input id="demQ" placeholder="Buscar producto o ingrediente activo…" value="'+demEsc(qv)+'">'+
+    ((nd||DEM.verDesc)?'<button class="dm-btn'+(DEM.verDesc?' dm-on':'')+'" id="demBD">'+(DEM.verDesc?'← Volver a las alertas':'Descartados ('+nd+')')+'</button>':'')+
+    '<span class="dm-nota" style="margin-left:auto">'+(DEM.verDesc?'Descartados':DEM.filtro==='todos'?'Todos':DEM_EST[DEM.filtro])+' · '+V.length+' de '+F.length+' · tocá una fila para ver el detalle</span></div>'+
+    (DEM.err?'<div class="dm-nota" style="color:var(--r);margin-bottom:8px">'+DEM.err+'</div>':'')+lista+
+    '<div class="dm-expl"><b>Cómo se calcula.</b> Se compara con la <b>misma fecha</b> de la campaña '+labelCamp(DEM.res.prev)+' ('+DEM.res.aaTxt+'), no con el mes completo. '+
+    '<b>Demanda próx. '+DEM.H+' días</b>: lo vendido en esa campaña desde esa fecha y los '+DEM.H+' días siguientes. <b>Disponible</b>: stock − ventas pendientes de entrega + compras de los últimos '+DEM.CAMINO+' días que todavía no ingresaron. '+
+    '<b>Alcanza hasta</b>: el día en que, al ritmo de la campaña anterior, se terminaría ese disponible. Solo se alerta si el faltante supera USD '+fmt(DEM.MIN_USD)+'. Se agrupa por ingrediente activo y concentración.'+
+    (DEM.res.sinDesc.length?'<div style="color:var(--a);margin-top:8px">⚠ '+DEM.res.sinDesc.length+' productos no tienen descripción en el COTIZADOR y quedan sin agrupar: '+DEM.res.sinDesc.map(demEsc).join(', ')+'.</div>':'')+estadoSync+'</div></div>';
+  if(foco){var q2=$$('demQ');q2.focus();q2.setSelectionRange(qv.length,qv.length);}
+  if(DEM.abierto!==null)demGrafico(DEM.res.filas[DEM.abierto]);
+}
+function demClick(e){
+  var t=e.target;
+  var kp=t.closest('[data-dk]');if(kp){var k=kp.getAttribute('data-dk');DEM.verDesc=false;DEM.filtro=(k==='faltusd'||DEM.filtro===k)?'todos':k;DEM.abierto=null;demPintar();return;}
+  if(t.id==='demBD'){DEM.verDesc=!DEM.verDesc;DEM.abierto=null;demPintar();return;}
+  var ac=t.closest('[data-dact]');
+  if(ac){var f=DEM.res.filas[DEM.abierto];if(!f)return;var a=ac.getAttribute('data-dact');
+    var m=a==='descartar'?((document.querySelector('input[name=demMot]:checked')||{}).value||'Otro'):'';
+    demCambiar(f,a,m);return;}
+  if(t.closest('.dm-acc'))return;
+  var row=t.closest('[data-di]');if(!row)return;
+  var i=+row.getAttribute('data-di');DEM.abierto=(DEM.abierto===i)?null:i;demPintar();
+}
+function tabDem(){
+  var btn=$$('btnDem'),box=$$('t-dem');
+  DEM.res=null;
+  try{DEM.res=demCalcular();}catch(e){console.error('Demanda:',e);DEM.res=null;}
+  if(!DEM.res){
+    if(btn){if(btn.classList.contains('on')){var r=document.querySelector('.tab[data-t="res"]');if(r)r.click();}btn.style.display='none';}
+    if(box)box.innerHTML='';var al=$$('demAlerta');if(al){al.innerHTML='';al.style.display='none';}
+    return;
+  }
+  if(btn)btn.style.display='';
+  if(!window._demInit){
+    window._demInit=true;demLeerLocal();
+    box.addEventListener('click',demClick);
+    box.addEventListener('input',function(e){if(e.target.id==='demQ'){DEM.abierto=null;demPintar();}});
+    var mq=demMovil();window.addEventListener('resize',function(){if(demMovil()!==mq){mq=demMovil();demPintar();}});
+    demSincronizar();
+  }
+  demPintar();
+}
+
 // ── TAB: SALDOS CAMPANA ANTERIOR (AA) ─────────────────────────
 // Muestra los saldos pendientes (clientes y proveedores) de la campana
 // INMEDIATAMENTE ANTERIOR a la que se esta viendo, sin salir de la actual.
