@@ -523,14 +523,56 @@ function pendInfo(rows){
       }
     }
   }catch(e){sal=[];}
+  var ret=pendRetirado();
   pe.forEach(function(r){
     var f=pendDia(r.fecha),cl=norm(r.cli),pr=norm(r.pro),desc=false;
     for(var i=0;i<sal.length;i++){var s=sal[i];if(!s.u&&f&&s.f===f&&s.c===cl&&s.p===pr&&Math.abs(s.v+r.vol)<0.01){s.u=true;desc=true;break;}}
-    out.n++;out.usd+=r.vS;out.cli[r.cli]=(out.cli[r.cli]||0)+1;
+    // Retiros parciales (hoja ENTREGAS): solo queda pendiente lo que falta retirar
+    var rv=r.vol-(ret.get(r)||0);
+    if(r.vol>0&&rv<=0.01)return;
+    var fr=(r.vol>0&&rv<r.vol)?rv/r.vol:1;
+    out.n++;out.usd+=r.vS*fr;out.cli[r.cli]=(out.cli[r.cli]||0)+1;
     var k=r.pro.toUpperCase(),o=out.prod[k]||(out.prod[k]={nd:0,d:0});
-    if(desc)o.d+=r.vol;else o.nd+=r.vol;
+    // desc: la venta ya salio entera de STOCK. Si no, lo retirado ya esta descontado en STOCK y solo falta restar lo que queda.
+    if(desc)o.d+=rv;else o.nd+=rv;
   });
   return out;
+}
+// Volumen ya retirado de cada venta PENDIENTE, segun la hoja ENTREGAS.
+// Se toman las filas del mismo cliente y producto: primero los remitos anotados en la venta,
+// despues las de fecha igual o posterior a la venta. No se usan remitos de ventas ya ENTREGADAS.
+function pendRetirado(){
+  var rows=window._allRows||[],camp=window._campActual;
+  if(window._pendRet&&window._pendRet.rows===rows&&window._pendRet.camp===camp)return window._pendRet.m;
+  var m=new Map();
+  try{
+    var ent=((APP_DATA.campanas||{})[camp]||{}).entregas||[];
+    var pe=rows.filter(function(r){return r.estado==='PENDIENTE'&&r.vol>0;});
+    if(ent.length&&pe.length){
+      var usados={};
+      // un mismo remito puede llevar productos de ventas entregadas y pendientes: se excluye por remito+cliente+producto
+      rows.forEach(function(r){if(r.estado!=='PENDIENTE'&&r.rto)rtoExpandir(r.rto).forEach(function(x){usados[rtoClave(x)+'|'+norm(r.cli)+'|'+norm(r.pro)]=1;});});
+      var dia=function(d){return d?new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime():null;};
+      var pool={};
+      ent.forEach(function(e){
+        if(!e||e.length<5)return;var v=n(e[4]);if(!(v>0))return;
+        var k=e[0]?rtoClave(e[0]):'',key=norm(e[1])+'|'+norm(e[3]);if(k&&usados[k+'|'+key])return;(pool[key]=pool[key]||[]).push({k:k,f:dia(toDate(e[5])),v:v});
+      });
+      pe.slice().sort(function(a,b){return (a.fecha?a.fecha.getTime():0)-(b.fecha?b.fecha.getTime():0);}).forEach(function(r){
+        var L=pool[norm(r.cli)+'|'+norm(r.pro)];if(!L)return;
+        var f=dia(r.fecha),mis={},falta=r.vol,tot=0;
+        if(r.rto)rtoExpandir(r.rto).forEach(function(x){mis[rtoClave(x)]=1;});
+        [true,false].forEach(function(pri){L.forEach(function(e){
+          if(falta<=0.0001||e.v<=0.0001||pri!==!!(e.k&&mis[e.k]))return;
+          if(!pri&&f!==null&&(e.f===null||e.f<f))return;
+          var t=Math.min(e.v,falta);e.v-=t;falta-=t;tot+=t;
+        });});
+        if(tot>0)m.set(r,tot);
+      });
+    }
+  }catch(err){m=new Map();}
+  window._pendRet={rows:rows,camp:camp,m:m};
+  return m;
 }
 function pendDia(d){return d?d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate():'';}
 function pendStkSub(o,stock){

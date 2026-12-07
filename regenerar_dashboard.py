@@ -241,25 +241,28 @@ def sheet_to_rows(ws, max_col=30):
 
 
 def leer_entregas(ws):
-    """Hoja ENTREGAS: devuelve [[remito, cliente, estancia], ...] (estancia = columna Observaciones).
-    Se usa para mostrar la estancia de cada remito en el estado de cuenta."""
+    """Hoja ENTREGAS: devuelve [[remito, cliente, estancia, producto, volumen, fecha], ...].
+    - estancia (columna Observaciones): se muestra en el estado de cuenta.
+    - producto/volumen/fecha: descuentan los retiros parciales de las ventas PENDIENTES."""
     hdr = None
     out = []
     for row in ws.iter_rows(values_only=True):
         t = [str(v).strip().upper() if v is not None else '' for v in row]
         if hdr is None:
             if 'RTO' in t and 'CLIENTE' in t:
-                obs = next((j for j, v in enumerate(t) if v.startswith('OBSERVACION') or v == 'ESTANCIA'), None)
-                if obs is None:
-                    return []
-                hdr = (t.index('RTO'), t.index('CLIENTE'), obs)
+                def col(*nombres):
+                    return next((j for j, v in enumerate(t) if any(v.startswith(n) for n in nombres)), None)
+                hdr = (t.index('RTO'), t.index('CLIENTE'), col('OBSERVACION', 'ESTANCIA'),
+                       col('PRODUCTO'), col('VOLUMEN'), col('FECHA'))
             continue
-        ir, ic, io = hdr
-        rto = row[ir] if len(row) > ir else None
-        est = row[io] if len(row) > io else None
-        if rto in (None, '') or est in (None, ''):
+        def val(j):
+            return row[j] if j is not None and len(row) > j else None
+        ir, ic, io, ip, iv, ifc = hdr
+        rto, cli, est, prod, vol = val(ir), val(ic), val(io), val(ip), val(iv)
+        if rto in (None, '') and (cli in (None, '') or prod in (None, '')):
             continue
-        out.append([str(rto).strip(), str(row[ic]).strip() if len(row) > ic and row[ic] else '', str(est).strip()])
+        out.append([str(rto or '').strip(), str(cli or '').strip(), str(est or '').strip(),
+                    str(prod or '').strip(), cell_to_js(vol), cell_to_js(val(ifc))])
     return out
 
 
@@ -277,7 +280,7 @@ def procesar_campana(camp, ids):
     try:
         if 'ENTREGAS' in wb_v.sheetnames:
             entregas_rows = leer_entregas(wb_v['ENTREGAS'])
-        print(f"  ENTREGAS: {len(entregas_rows)} filas con estancia")
+        print(f"  ENTREGAS: {len(entregas_rows)} filas")
     except Exception as e:  # nunca frena la actualizacion por esto
         print(f"  ::warning::No se pudo leer la hoja ENTREGAS: {e}")
     stock_rows = sheet_to_rows(wb_v['STOCK'], max_col=25) if 'STOCK' in wb_v.sheetnames else []
