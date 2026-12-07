@@ -461,6 +461,8 @@ function parseVentas(data,ppp){
     if(norm(r[2])==='CLIENTE'&&norm(r[3])==='PRODUCTO'){hr=i;break;}
   }
   if(hr===-1)return null;
+  // Columna ESTANCIA (la agrega el script al final de cada fila, si existe en el Excel)
+  var hEst=-1;(data[hr]||[]).forEach(function(v,j){if(hEst<0&&norm(v)==='ESTANCIA')hEst=j;});
   var MO=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
   var hasPPP=Object.keys(ppp).length>0;
   var rows=[];
@@ -493,7 +495,8 @@ function parseVentas(data,ppp){
       fechaFact:toDate(r[15]),
       estado:r[26]?String(r[26]).trim().toUpperCase():'',
       precio:n(r[9]),
-      pago:n(r[17])
+      pago:n(r[17]),
+      estancia:(hEst>=0&&r[hEst]!=null)?String(r[hEst]).trim():''
     });
   }
   return rows.length?rows:null;
@@ -2259,10 +2262,11 @@ function generarPDFCliente(){
     // Sub-agrupar por remito dentro de la factura
     var rk=r.rto||'(sin remito)';
     if(!g.remitos[rk]){
-      g.remitos[rk]={rto:r.rto||'',fecha:r.fecha,items:[],subtotal:0};
+      g.remitos[rk]={rto:r.rto||'',fecha:r.fecha,items:[],subtotal:0,estancias:[]};
       g.remOrder.push(rk);
     }
     g.remitos[rk].items.push({prod:r.pro,vol:r.vol,total:r.vS});
+    if(r.estancia&&g.remitos[rk].estancias.indexOf(r.estancia)<0)g.remitos[rk].estancias.push(r.estancia);
     g.remitos[rk].subtotal+=r.vS;
     if(r.fecha)g.remitos[rk].fecha=r.fecha;
     g.total+=r.vS;
@@ -2324,6 +2328,7 @@ function generarPDFCliente(){
         doc.setTextColor(90,90,90);doc.setFontSize(6.8);doc.setFont(undefined,'normal');
         var remTxt='Remito '+(rem.rto||'-');
         if(rem.fecha)remTxt+='   -   Entrega: '+rem.fecha.getDate()+'-'+mm[rem.fecha.getMonth()];
+        if(rem.estancias&&rem.estancias.length){var est=rem.estancias.join(' / ');remTxt+='   -   Estancia: '+(est.length>95?est.substring(0,92)+'...':est);}
         doc.text(remTxt,m+2,y+3.2);
         y+=4.8;
       }

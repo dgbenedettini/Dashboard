@@ -240,6 +240,40 @@ def sheet_to_rows(ws, max_col=30):
     return rows
 
 
+def agregar_estancia(ws, rows, ancho=30):
+    """Agrega la columna ESTANCIA de la hoja VENTAS al final de cada fila.
+    La busca por el titulo (esta mas a la derecha de lo que se lee normalmente).
+    Si no existe, devuelve las filas sin cambios."""
+    hr = col = None
+    for i, row in enumerate(ws.iter_rows(values_only=True)):
+        if i >= len(rows):
+            break
+        if hr is None:
+            t = [str(v).strip().upper() if v is not None else '' for v in row]
+            if len(t) > 4 and t[3] == 'CLIENTE' and t[4] == 'PRODUCTO':
+                hr = i
+                col = next((j for j, v in enumerate(t) if v == 'ESTANCIA'), None)
+                if col is None:
+                    col = next((j for j, v in enumerate(t) if 'ESTANCIA' in v), None)
+                if col is None:
+                    print("  (VENTAS sin columna ESTANCIA: el estado de cuenta no la muestra)")
+                    return rows
+                if col - 1 < ancho:
+                    return rows  # ya esta dentro de las columnas leidas
+                print(f"  Columna ESTANCIA encontrada (columna {col + 1} del Excel)")
+                vals = {}
+            continue
+        vals[i] = cell_to_js(row[col]) if len(row) > col else None
+    if hr is None or col is None:
+        return rows
+    out = []
+    for i, r in enumerate(rows):
+        r = list(r) + [None] * max(0, ancho - len(r))
+        r.append('ESTANCIA' if i == hr else vals.get(i))
+        out.append(r)
+    return out
+
+
 def procesar_campana(camp, ids):
     print(f"\n=== Campana {camp} ===")
     print("Descargando VENTAS...")
@@ -250,6 +284,10 @@ def procesar_campana(camp, ids):
     print("Leyendo VENTAS (hojas VENTAS + STOCK)...")
     wb_v = openpyxl.load_workbook(v_file, read_only=True, data_only=True)
     ventas_rows = sheet_to_rows(wb_v['VENTAS'], max_col=30)
+    try:
+        ventas_rows = agregar_estancia(wb_v['VENTAS'], ventas_rows)
+    except Exception as e:  # nunca frena la actualizacion por esto
+        print(f"  ::warning::No se pudo leer la columna ESTANCIA: {e}")
     stock_rows = sheet_to_rows(wb_v['STOCK'], max_col=25) if 'STOCK' in wb_v.sheetnames else []
     wb_v.close()
 
