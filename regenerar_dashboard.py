@@ -240,37 +240,26 @@ def sheet_to_rows(ws, max_col=30):
     return rows
 
 
-def agregar_estancia(ws, rows, ancho=30):
-    """Agrega la columna ESTANCIA de la hoja VENTAS al final de cada fila.
-    La busca por el titulo (esta mas a la derecha de lo que se lee normalmente).
-    Si no existe, devuelve las filas sin cambios."""
-    hr = col = None
-    for i, row in enumerate(ws.iter_rows(values_only=True)):
-        if i >= len(rows):
-            break
-        if hr is None:
-            t = [str(v).strip().upper() if v is not None else '' for v in row]
-            if len(t) > 4 and t[3] == 'CLIENTE' and t[4] == 'PRODUCTO':
-                hr = i
-                col = next((j for j, v in enumerate(t) if v == 'ESTANCIA'), None)
-                if col is None:
-                    col = next((j for j, v in enumerate(t) if 'ESTANCIA' in v), None)
-                if col is None:
-                    print("  (VENTAS sin columna ESTANCIA: el estado de cuenta no la muestra)")
-                    return rows
-                if col - 1 < ancho:
-                    return rows  # ya esta dentro de las columnas leidas
-                print(f"  Columna ESTANCIA encontrada (columna {col + 1} del Excel)")
-                vals = {}
-            continue
-        vals[i] = cell_to_js(row[col]) if len(row) > col else None
-    if hr is None or col is None:
-        return rows
+def leer_entregas(ws):
+    """Hoja ENTREGAS: devuelve [[remito, cliente, estancia], ...] (estancia = columna Observaciones).
+    Se usa para mostrar la estancia de cada remito en el estado de cuenta."""
+    hdr = None
     out = []
-    for i, r in enumerate(rows):
-        r = list(r) + [None] * max(0, ancho - len(r))
-        r.append('ESTANCIA' if i == hr else vals.get(i))
-        out.append(r)
+    for row in ws.iter_rows(values_only=True):
+        t = [str(v).strip().upper() if v is not None else '' for v in row]
+        if hdr is None:
+            if 'RTO' in t and 'CLIENTE' in t:
+                obs = next((j for j, v in enumerate(t) if v.startswith('OBSERVACION') or v == 'ESTANCIA'), None)
+                if obs is None:
+                    return []
+                hdr = (t.index('RTO'), t.index('CLIENTE'), obs)
+            continue
+        ir, ic, io = hdr
+        rto = row[ir] if len(row) > ir else None
+        est = row[io] if len(row) > io else None
+        if rto in (None, '') or est in (None, ''):
+            continue
+        out.append([str(rto).strip(), str(row[ic]).strip() if len(row) > ic and row[ic] else '', str(est).strip()])
     return out
 
 
@@ -284,10 +273,13 @@ def procesar_campana(camp, ids):
     print("Leyendo VENTAS (hojas VENTAS + STOCK)...")
     wb_v = openpyxl.load_workbook(v_file, read_only=True, data_only=True)
     ventas_rows = sheet_to_rows(wb_v['VENTAS'], max_col=30)
+    entregas_rows = []
     try:
-        ventas_rows = agregar_estancia(wb_v['VENTAS'], ventas_rows)
+        if 'ENTREGAS' in wb_v.sheetnames:
+            entregas_rows = leer_entregas(wb_v['ENTREGAS'])
+        print(f"  ENTREGAS: {len(entregas_rows)} filas con estancia")
     except Exception as e:  # nunca frena la actualizacion por esto
-        print(f"  ::warning::No se pudo leer la columna ESTANCIA: {e}")
+        print(f"  ::warning::No se pudo leer la hoja ENTREGAS: {e}")
     stock_rows = sheet_to_rows(wb_v['STOCK'], max_col=25) if 'STOCK' in wb_v.sheetnames else []
     wb_v.close()
 
@@ -301,6 +293,7 @@ def procesar_campana(camp, ids):
         "ventas": ventas_rows,
         "stock": stock_rows,
         "compras": compras_rows,
+        "entregas": entregas_rows,
     }
 
 

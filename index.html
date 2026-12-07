@@ -461,8 +461,6 @@ function parseVentas(data,ppp){
     if(norm(r[2])==='CLIENTE'&&norm(r[3])==='PRODUCTO'){hr=i;break;}
   }
   if(hr===-1)return null;
-  // Columna ESTANCIA (la agrega el script al final de cada fila, si existe en el Excel)
-  var hEst=-1;(data[hr]||[]).forEach(function(v,j){if(hEst<0&&norm(v)==='ESTANCIA')hEst=j;});
   var MO=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
   var hasPPP=Object.keys(ppp).length>0;
   var rows=[];
@@ -495,8 +493,7 @@ function parseVentas(data,ppp){
       fechaFact:toDate(r[15]),
       estado:r[26]?String(r[26]).trim().toUpperCase():'',
       precio:n(r[9]),
-      pago:n(r[17]),
-      estancia:(hEst>=0&&r[hEst]!=null)?String(r[hEst]).trim():''
+      pago:n(r[17])
     });
   }
   return rows.length?rows:null;
@@ -2078,6 +2075,28 @@ window._logoHeaderData='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARAAAAB4CA
 try{if(typeof setStartLogo==='function')setStartLogo();}catch(e){}
 window._logoData='data:image/png;base64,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';
 
+// ── ESTANCIA POR REMITO (hoja ENTREGAS) ──────────────────────
+// En VENTAS un remito puede venir agrupado ("001-00001204/05/06"); en ENTREGAS
+// cada remito va por separado. Se compara por punto de venta + numero, sin ceros.
+function rtoClave(t){var m=String(t||'').trim().match(/^(\d+)\s*-\s*0*(\d+)$/);return m?(+m[1])+'-'+(+m[2]):String(t||'').trim().toUpperCase();}
+function rtoExpandir(t){
+  var partes=String(t||'').split('/').map(function(x){return x.trim();}).filter(Boolean);if(!partes.length)return[];
+  var base=partes[0],out=[base];
+  for(var i=1;i<partes.length;i++){var p=partes[i];out.push(/^\d+$/.test(p)&&p.length<base.length?base.slice(0,base.length-p.length)+p:p);}
+  return out;
+}
+function estanciasDeRemito(rto){
+  var ent=(APP_DATA.campanas[window._campActual]||{}).entregas||[];
+  if(!ent.length||!rto)return[];
+  if(!window._entIdx||window._entIdxCamp!==window._campActual){
+    window._entIdx={};window._entIdxCamp=window._campActual;
+    ent.forEach(function(e){var k=rtoClave(e[0]);(window._entIdx[k]=window._entIdx[k]||[]).push(String(e[2]||'').trim());});
+  }
+  var out=[],vis={};
+  rtoExpandir(rto).forEach(function(r){(window._entIdx[rtoClave(r)]||[]).forEach(function(e){var u=e.toUpperCase();if(e&&!vis[u]){vis[u]=1;out.push(e);}});});
+  return out;
+}
+
 // ── ESTADO DE CUENTA POR CLIENTE (PDF) ───────────────────────
 function abrirEstadoCuenta(){
   var rows=window._allRows||[];
@@ -2262,11 +2281,10 @@ function generarPDFCliente(){
     // Sub-agrupar por remito dentro de la factura
     var rk=r.rto||'(sin remito)';
     if(!g.remitos[rk]){
-      g.remitos[rk]={rto:r.rto||'',fecha:r.fecha,items:[],subtotal:0,estancias:[]};
+      g.remitos[rk]={rto:r.rto||'',fecha:r.fecha,items:[],subtotal:0};
       g.remOrder.push(rk);
     }
     g.remitos[rk].items.push({prod:r.pro,vol:r.vol,total:r.vS});
-    if(r.estancia&&g.remitos[rk].estancias.indexOf(r.estancia)<0)g.remitos[rk].estancias.push(r.estancia);
     g.remitos[rk].subtotal+=r.vS;
     if(r.fecha)g.remitos[rk].fecha=r.fecha;
     g.total+=r.vS;
@@ -2328,7 +2346,8 @@ function generarPDFCliente(){
         doc.setTextColor(90,90,90);doc.setFontSize(6.8);doc.setFont(undefined,'normal');
         var remTxt='Remito '+(rem.rto||'-');
         if(rem.fecha)remTxt+='   -   Entrega: '+rem.fecha.getDate()+'-'+mm[rem.fecha.getMonth()];
-        if(rem.estancias&&rem.estancias.length){var est=rem.estancias.join(' / ');remTxt+='   -   Estancia: '+(est.length>95?est.substring(0,92)+'...':est);}
+        var ests=estanciasDeRemito(rem.rto);
+        if(ests.length){var est=ests.join(' / ');remTxt+='   -   Estancia: '+(est.length>95?est.substring(0,92)+'...':est);}
         doc.text(remTxt,m+2,y+3.2);
         y+=4.8;
       }
