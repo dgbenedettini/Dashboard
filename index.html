@@ -629,7 +629,7 @@ function calcPagadoProv(dC){
     if(total===0)continue;
     var status=norm(r[17]||'');
     if(status==='PAGADO')pag+=total;
-    else if(status==='PARCIAL')pag+=n(r[18]);
+    else pag+=n(r[18]); // cualquier monto en PAGO U$S cuenta como pagado (aunque diga DEBE)
   }
   return pag;
 }
@@ -1921,7 +1921,7 @@ function tabProv(dC){
       provMap[comp].pagado+=total;
     } else {
       // Pagos parciales cuentan como pagado
-      if(status==='PARCIAL')provMap[comp].pagado+=pago;
+      provMap[comp].pagado+=pago; // cualquier monto en PAGO U$S cuenta como pagado (aunque diga DEBE)
       // Agrupar por factura (o linea si no hay factura) para el saldo real
       if(!provFacts[comp])provFacts[comp]={};
       var fk=factura&&factura.length>0?('F:'+factura):('L:'+prod+'|'+total+'|'+i);
@@ -2096,7 +2096,7 @@ function showProvDetail(idx){
       var diff=l.vto?Math.round((l.vto-today)/86400000):null;
       var stCls,stStr;
       if(l.status==='PAGADO'){stCls='bg';stStr='Pagado';}
-      else if(l.status==='PARCIAL'){stCls='ba';stStr='Parcial (pago $'+fmt(l.pago||0)+')';}
+      else if(l.status==='PARCIAL'||(l.pago||0)>0){stCls='ba';stStr='Parcial (pago $'+fmt(l.pago||0)+')';}
       else if(diff===null){stCls='bb';stStr='Sin fecha';}
       else if(diff<0){stCls='br';stStr='Vencida '+Math.abs(diff)+'d';}
       else if(diff<=30){stCls='ba';stStr='En '+diff+'d';}
