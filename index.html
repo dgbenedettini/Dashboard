@@ -264,8 +264,8 @@ function n(v){if(v===null||v===undefined)return 0;if(typeof v==='number')return 
 function norm(s){return String(s||'').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
 function mbadge(v){
   if(v===null)return '<span class="badge ba">N/D</span>';
-  if(v>=0.10)return '<span class="badge bg">'+fd(v*100)+'%</span>';
-  if(v>=0.05)return '<span class="badge ba">'+fd(v*100)+'%</span>';
+  if(v>0.18)return '<span class="badge bg">'+fd(v*100)+'%</span>';
+  if(v>0.12)return '<span class="badge ba">'+fd(v*100)+'%</span>';
   return '<span class="badge br">'+fd(v*100)+'%</span>';
 }
 function dc(){for(var i=0;i<arguments.length;i++){var id=arguments[i];if(ch[id]){ch[id].destroy();delete ch[id];}}}
@@ -756,17 +756,17 @@ function renderDetalleMes(){
   if(vista==='cliente'){
     arr=agrupar(function(r){return r.cli;});
     cols='<th>#</th><th>Cliente</th><th class="r">Fact. c/IVA</th><th class="r priv">Margen $</th><th class="r priv">% MB</th>';
-    rowHtml=function(x,i){var mbp=(x.hasMg&&x.vS>0)?(x.mg/x.vS*100):null;var cl=mbp===null?'':mbp>=10?'pos':mbp>=5?'amb':'neg';
+    rowHtml=function(x,i){var mbp=(x.hasMg&&x.vS>0)?(x.mg/x.vS*100):null;var cl=mbp===null?'':mbp>18?'pos':mbp>12?'amb':'neg';
       return '<tr><td>'+(i+1)+'</td><td>'+x.cli+'</td><td class="r">$'+fmt(x.vS)+'</td><td class="r priv">'+(x.hasMg?'$'+fmt(x.mg):'-')+'</td><td class="r priv '+cl+'">'+(mbp!==null?fd(mbp)+'%':'-')+'</td></tr>';};
   } else if(vista==='producto'){
     arr=agrupar(function(r){return r.pro;});
     cols='<th>#</th><th>Producto</th><th class="r">Volumen</th><th class="r">Fact. c/IVA</th><th class="r priv">Margen $</th><th class="r priv">% MB</th>';
-    rowHtml=function(x,i){var mbp=(x.hasMg&&x.vS>0)?(x.mg/x.vS*100):null;var cl=mbp===null?'':mbp>=10?'pos':mbp>=5?'amb':'neg';
+    rowHtml=function(x,i){var mbp=(x.hasMg&&x.vS>0)?(x.mg/x.vS*100):null;var cl=mbp===null?'':mbp>18?'pos':mbp>12?'amb':'neg';
       return '<tr><td>'+(i+1)+'</td><td>'+x.pro+'</td><td class="r">'+fmt(x.vol)+'</td><td class="r">$'+fmt(x.vS)+'</td><td class="r priv">'+(x.hasMg?'$'+fmt(x.mg):'-')+'</td><td class="r priv '+cl+'">'+(mbp!==null?fd(mbp)+'%':'-')+'</td></tr>';};
   } else {
     arr=agrupar(function(r){return r.cli+'||'+r.pro;});
     cols='<th>#</th><th>Cliente</th><th>Producto</th><th class="r">Fact. c/IVA</th><th class="r">Volumen</th><th class="r priv">Margen $</th><th class="r priv">% MB</th>';
-    rowHtml=function(x,i){var mbp=(x.hasMg&&x.vS>0)?(x.mg/x.vS*100):null;var cl=mbp===null?'':mbp>=10?'pos':mbp>=5?'amb':'neg';
+    rowHtml=function(x,i){var mbp=(x.hasMg&&x.vS>0)?(x.mg/x.vS*100):null;var cl=mbp===null?'':mbp>18?'pos':mbp>12?'amb':'neg';
       return '<tr><td>'+(i+1)+'</td><td>'+x.cli+'</td><td>'+x.pro+'</td><td class="r">$'+fmt(x.vS)+'</td><td class="r">'+fmt(x.vol)+'</td><td class="r priv">'+(x.hasMg?'$'+fmt(x.mg):'-')+'</td><td class="r priv '+cl+'">'+(mbp!==null?fd(mbp)+'%':'-')+'</td></tr>';};
   }
 
@@ -906,7 +906,7 @@ function tabCli(bC,rows){
   var pendCli=pendInfo(rows).cli;
   var mx=bC[0]?bC[0].vS:1;
   var tVall=bC.reduce(function(s,r){return s+r.vS;},0);
-  var rk=bC.slice(0,10).map(function(r,i){var m=r.mg!==null&&r.vS>0?r.mg/r.vS:null;var pct=tVall>0?r.vS/tVall*100:0;return '<div class="ri"><span class="rn">'+(i+1)+'</span><div class="rw"><div class="rl2"><span class="rnm">'+(r.key.length>28?r.key.slice(0,26)+'...':r.key)+'</span><span class="rvl">$'+fmt(r.vS)+'<span style="font-size:10px;color:var(--t3);margin-left:6px;">'+fd(pct)+'%</span></span></div><div class="rb"><div class="rf" style="width:'+(r.vS/mx*100).toFixed(1)+'%;background:'+C[i%13]+'"></div></div></div><span class="rp priv '+(m!==null?(m>=.1?'pos':m>=.05?'amb':'neg'):'amb')+'">'+(m!==null?fd(m*100)+'%':'N/D')+'</span></div>';}).join('');
+  var rk=bC.slice(0,10).map(function(r,i){var m=r.mg!==null&&r.vS>0?r.mg/r.vS:null;var pct=tVall>0?r.vS/tVall*100:0;return '<div class="ri"><span class="rn">'+(i+1)+'</span><div class="rw"><div class="rl2"><span class="rnm">'+(r.key.length>28?r.key.slice(0,26)+'...':r.key)+'</span><span class="rvl">$'+fmt(r.vS)+'<span style="font-size:10px;color:var(--t3);margin-left:6px;">'+fd(pct)+'%</span></span></div><div class="rb"><div class="rf" style="width:'+(r.vS/mx*100).toFixed(1)+'%;background:'+C[i%13]+'"></div></div></div><span class="rp priv '+(m!==null?(m>.18?'pos':m>.12?'amb':'neg'):'amb')+'">'+(m!==null?fd(m*100)+'%':'N/D')+'</span></div>';}).join('');
   var ppc={};
   var ppcVol={}; // volumen por cliente/producto, para mostrar volumen y precio promedio de venta
   rows.forEach(function(r){if(!ppc[r.cli]){ppc[r.cli]={};ppcVol[r.cli]={};}ppc[r.cli][r.pro]=(ppc[r.cli][r.pro]||0)+r.vS;ppcVol[r.cli][r.pro]=(ppcVol[r.cli][r.pro]||0)+(r.vol||0);});
@@ -1197,8 +1197,8 @@ function tabCond(rows,tV){
   $$('t-cond').innerHTML='<div class="cg4">'+
     '<div class="cc"><div class="ccl">Contado</div><div class="ccv pos">$'+fmt(cont.vS)+'</div><div class="ccp">'+fd(pC)+'% · '+cont.cnt+' lineas</div><div class="pb"><div class="pf" style="width:'+fd(pC)+'%;background:#1a6b4a"></div></div></div>'+
     '<div class="cc"><div class="ccl">Financiado</div><div class="ccv" style="color:#2563a8">$'+fmt(fin.vS)+'</div><div class="ccp">'+fd(pF)+'% · '+fin.cnt+' lineas</div><div class="pb"><div class="pf" style="width:'+fd(pF)+'%;background:#2563a8"></div></div></div>'+
-    '<div class="cc"><div class="ccl">MB Contado</div><div class="ccv '+(mbC>=10?'pos':mbC>=5?'amb':'neg')+'">'+fd(mbC)+'%</div><div class="ccp">$'+fmt(cont.mg)+' margen</div></div>'+
-    '<div class="cc"><div class="ccl">MB Financiado</div><div class="ccv '+(mbF>=10?'pos':mbF>=5?'amb':'neg')+'">'+fd(mbF)+'%</div><div class="ccp">$'+fmt(fin.mg)+' margen</div></div></div>'+
+    '<div class="cc"><div class="ccl">MB Contado</div><div class="ccv '+(mbC>18?'pos':mbC>12?'amb':'neg')+'">'+fd(mbC)+'%</div><div class="ccp">$'+fmt(cont.mg)+' margen</div></div>'+
+    '<div class="cc"><div class="ccl">MB Financiado</div><div class="ccv '+(mbF>18?'pos':mbF>12?'amb':'neg')+'">'+fd(mbF)+'%</div><div class="ccp">$'+fmt(fin.mg)+' margen</div></div></div>'+
     (ov.length?'<div style="padding:10px 14px;background:var(--rl);border-radius:8px;font-size:12px;color:var(--r);margin-bottom:12px;">&#9888; <strong>Vencidos:</strong> '+ov.map(function(v){return v.k+' ($'+fmt(v.deb)+')';}).join(', ')+'</div>':'')+
     (so.length?'<div style="padding:10px 14px;background:var(--al);border-radius:8px;font-size:12px;color:var(--a);margin-bottom:12px;">&#8987; <strong>Vence &lt;30d:</strong> '+so.map(function(v){return v.k+' ($'+fmt(v.deb)+')';}).join(', ')+'</div>':'')+
     '<div class="g2"><div class="card"><div class="ct">Contado vs Financiado</div><div class="lr"><span><span class="ld2" style="background:#1a6b4a"></span>Contado</span><span><span class="ld2" style="background:#2563a8"></span>Financiado</span></div><div style="position:relative;height:220px"><canvas id="cCondPie"></canvas></div></div>'+
