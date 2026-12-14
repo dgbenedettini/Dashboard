@@ -1918,6 +1918,8 @@ function flVistaViajes(){
   var mn=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
   var delMes=vs.filter(function(v){var f=flFecha(v.fecha);return FL.mes===-1||(f&&f.getFullYear()*100+f.getMonth()===FL.mes);});
   var act=delMes.filter(function(v){return v.estado!=='anulado';});
+  var nAnul=delMes.length-act.length;
+  if(!FL.verAnulados)delMes=act;
   var km=0,pagar=0,dif=0,ndif=0,curso=0,sinDatos=0;
   act.forEach(function(v){
     var k=flKmViaje(v)||flUltimoKm(v);
@@ -1929,7 +1931,7 @@ function flVistaViajes(){
   var sel='<select class="fl-in fl-mes" onchange="FL.mes=+this.value;FL.sel=null;flPintar()">'
     +lm.map(function(m){return '<option value="'+m+'"'+(m===FL.mes?' selected':'')+'>'+mn[m%100]+' '+Math.floor(m/100)+'</option>';}).join('')
     +'<option value="-1"'+(FL.mes===-1?' selected':'')+'>Todos</option></select>';
-  var h='<div class="fl-mesbar">Período: '+sel+'</div><div class="cg4">'
+  var h='<div class="fl-mesbar">Período: '+sel+(nAnul?'<label class="fl-chk" style="margin-left:12px"><input type="checkbox"'+(FL.verAnulados?' checked':'')+' onchange="FL.verAnulados=this.checked;flPintar()"> Ver anulados ('+nAnul+')</label>':'')+'</div><div class="cg4">'
     +'<div class="cc"><div class="ccl">Viajes</div><div class="ccv">'+act.length+'</div><div class="ccp">'+curso+' en curso · '+sinDatos+' sin salir</div></div>'
     +'<div class="cc"><div class="ccl">Km GPS</div><div class="ccv">'+flN(km)+'</div><div class="ccp">viajes finalizados, ida + vuelta</div></div>'
     +'<div class="cc"><div class="ccl">A pagar fletes</div><div class="ccv">'+flGs(pagar)+'</div><div class="ccp">km GPS × tarifa</div></div>'
@@ -1988,7 +1990,7 @@ function flDetalle(v){
   else h+='<div class="fl-mapa" id="flMapa"></div><div class="fl-ley"><span><i style="background:#4a90e2"></i>Ida</span><span><i style="background:#e0982f"></i>Entre paradas</span><span><i style="background:#2fa06f"></i>Vuelta</span><span>'+flN(ps.length)+' puntos GPS</span></div>';
   h+='<div class="fl-acc">';
   if(v.estado!=='anulado')h+='<button class="chgbtn" onclick="flWhats('+v.numero+')">Enviar link al chofer (WhatsApp)</button><button class="chgbtn" onclick="flCopiar('+v.numero+')">Copiar link</button>';
-  if(v.estado==='pendiente')h+='<button class="chgbtn neg" onclick="flAnular('+v.numero+')">Anular viaje</button>';
+  if(v.estado!=='anulado')h+='<button class="chgbtn neg" onclick="flAnular('+v.numero+')">Anular viaje</button>';
   h+='</div></div><div>';
   // Paradas
   h+='<div class="card" style="margin-bottom:14px"><div class="ct">Paradas</div>';
@@ -2067,8 +2069,8 @@ function flGuardarLiq(n){
   }).catch(function(e){alert('No se pudo guardar: '+e.message);});
 }
 function flAnular(n){
-  if(!confirm('¿Anular el viaje #'+n+'? El link del chofer deja de funcionar.'))return;
-  flApi({accion:'editar_viaje',viaje:{numero:n,estado:'anulado'}}).then(function(){flCargar();}).catch(function(e){alert(e.message);});
+  if(!confirm('¿Anular el viaje #'+n+'?\n\nDeja de aparecer en la lista y en los totales, y el link del chofer deja de funcionar. Se puede ver tildando "Ver anulados".'))return;
+  flApi({accion:'editar_viaje',viaje:{numero:n,estado:'anulado'}}).then(function(){if(FL.sel===n)FL.sel=null;flCargar();}).catch(function(e){alert(e.message);});
 }
 function flLink(v){return FL.APP+'v/#'+v.codigo;}
 function flTel(t){var d=String(t||'').replace(/\D/g,'');if(!d)return '';if(d.indexOf('595')===0)return d;if(d.charAt(0)==='0')return '595'+d.slice(1);if(d.length===9)return '595'+d;return d;}
