@@ -153,6 +153,8 @@ body.priv-on .priv{display:none !important;}
 .fl-ol{padding-left:20px;font-size:14px;line-height:1.6;color:var(--t2);}
 .fl-pre{white-space:pre-wrap;background:var(--s2);border-radius:10px;padding:12px;font-family:inherit;font-size:14px;}
 .fl-chk{font-size:13px;color:var(--t2);display:flex;gap:6px;align-items:center;}
+.fl-aviso{margin-top:10px;padding:10px 12px;border:1px solid var(--a);background:var(--al);border-radius:10px;font-size:13.5px;line-height:1.5;}
+.fl-nf{border-color:var(--a) !important;}
 .fl-pin{background:var(--b,#4a90e2);border:2px solid #fff;border-radius:50%;color:#fff;font:700 12px sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.5);}
 @media(max-width:768px){#t-fle .cg4{grid-template-columns:repeat(2,1fr);}.fl-row2{grid-template-columns:1fr;}.fl-mapa{height:320px;}.fl-pill.fl-act{margin-left:0;}}
 
@@ -1838,6 +1840,18 @@ function flKmViaje(v){var p=FL.puntos[v.numero];if(p&&p.length>1)return flKmPunt
 function flEventos(v,tipo){return (v.eventos||[]).filter(function(e){return e.tipo===tipo;});}
 function flUltimoKm(v){var k=v.km_app;(v.eventos||[]).forEach(function(e){if(e.km!==''&&(k===''||e.km>k))k=e.km;});return k===''?null:k;}
 
+// Paradas con los datos que falten completados desde ENTREGAS (remitos cargados antes de que llegara la actualizacion)
+function flParadas(v){
+  return (v.paradas||[]).map(function(p){
+    if(p.cliente&&p.estancia&&p.litros)return p;
+    var r=flBuscarRemito(p.remito),o={};for(var k in p)o[k]=p[k];
+    if(r){if(!o.cliente)o.cliente=r.cliente;if(!o.estancia)o.estancia=r.estancia;if(!o.litros)o.litros=Math.round(r.litros);}
+    return o;
+  });
+}
+function flLitros(v){return v.litros||flParadas(v).reduce(function(s,p){return s+(+p.litros||0);},0);}
+function flFleteros(){return FL.datos.fleteros.filter(function(f){return f.activo!=='eliminado';});}
+
 function flEstado(v){
   if(v.estado==='anulado')return {c:'bb',t:'Anulado'};
   if(v.estado==='pendiente'){
@@ -1861,7 +1875,13 @@ function tabFle(){
   if(!btn||!el)return;
   if(!flOn()){btn.style.display='none';return;}
   btn.style.display='';
-  if(!FL._bound){FL._bound=true;btn.addEventListener('click',function(){if(!FL.datos&&!FL.cargando)flCargar();else flPintar();});}
+  if(!FL._bound){FL._bound=true;btn.addEventListener('click',function(){if(!FL.datos&&!FL.cargando)flCargar();else flPintar();});
+    var bor=null;try{bor=JSON.parse(sessionStorage.getItem('fl_borrador')||'null');sessionStorage.removeItem('fl_borrador');}catch(e){}
+    if(bor&&bor.paradas){
+      bor.paradas.forEach(function(p){if(p.nf){var r=flBuscarRemito(p.remito);p.nf=!r;if(r){p.remito=r.remito;p.cliente=p.cliente||r.cliente;p.estancia=p.estancia||r.estancia;p.litros=p.litros||String(Math.round(r.litros));}}});
+      FL.nuevo=bor;FL.vista='nuevo';setTimeout(function(){btn.click();},300);
+    }
+  }
   flPintar();
 }
 function flCargar(){
@@ -1920,13 +1940,13 @@ function flVistaViajes(){
   if(!delMes.length)h+='<tr><td colspan="9" style="text-align:center;color:var(--t3);padding:1.5rem">Sin viajes en este período. Creá uno en "+ Nuevo viaje".</td></tr>';
   delMes.forEach(function(v){
     var e=flEstado(v),k=flKmViaje(v)||flUltimoKm(v);
-    var cl={};(v.paradas||[]).forEach(function(p){var c=p.cliente||'';(cl[c]=cl[c]||[]).push(p.estancia||p.remito);});
+    var cl={};flParadas(v).forEach(function(p){var c=p.cliente||'';(cl[c]=cl[c]||[]).push(p.estancia||p.remito);});
     var dest=Object.keys(cl).map(function(c){return '<b>'+flEsc(c)+'</b> · '+flEsc(cl[c].join(', '));}).join(' / ');
     var cob=v.km_cobrados!==''&&v.km_cobrados!=null;
     var difCl=cob&&k&&Math.abs(v.km_cobrados-k)/k>0.05?' amb':'';
     h+='<tr class="fl-row'+(FL.sel===v.numero?' fl-sel':'')+'" onclick="flVer('+v.numero+')">'
       +'<td>#'+('000'+v.numero).slice(-4)+'</td><td>'+flEsc(String(v.fecha).slice(0,5))+'</td><td>'+flEsc(v.fletero)+'</td><td>'+dest+'</td>'
-      +'<td class="r">'+flN(v.litros)+'</td><td class="r">'+flKm(k)+'</td><td class="r'+difCl+'">'+(cob?flKm(v.km_cobrados):'—')+'</td>'
+      +'<td class="r">'+flN(flLitros(v))+'</td><td class="r">'+flKm(k)+'</td><td class="r'+difCl+'">'+(cob?flKm(v.km_cobrados):'—')+'</td>'
       +'<td class="r">'+(k&&v.estado==='finalizado'?flGs(k*(v.tarifa||0)):'—')+'</td><td><span class="badge '+e.c+'">'+flEsc(e.t)+'</span></td></tr>';
   });
   h+='</tbody></table></div></div>';
@@ -1972,7 +1992,7 @@ function flDetalle(v){
   h+='</div></div><div>';
   // Paradas
   h+='<div class="card" style="margin-bottom:14px"><div class="ct">Paradas</div>';
-  (v.paradas||[]).forEach(function(p){
+  flParadas(v).forEach(function(p){
     var d=desc[p.orden];
     h+='<div class="fl-par"><span class="fl-n'+(d?'':' fl-n0')+'">'+p.orden+'</span><div><b>'+flEsc(p.estancia||'—')+'</b> · '+flEsc(p.cliente)
       +' · Rto '+flEsc(p.remito)+(p.litros?' · '+flN(p.litros)+' L':'')
@@ -1987,7 +2007,7 @@ function flDetalle(v){
   h+='<span class="t">Km cobrados por el fletero</span><span class="r"><input class="fl-in fl-num" id="flKmC" inputmode="numeric" value="'+(v.km_cobrados===''?'':v.km_cobrados)+'"></span>';
   var cob=v.km_cobrados!==''&&v.km_cobrados!=null;
   if(cob&&k){var df=v.km_cobrados-k;h+='<span class="t">Diferencia</span><span class="r '+(Math.abs(df)/k>0.05?'amb':'')+'">'+(df>0?'+':'')+flN(df)+' km ('+fd(df/k*100)+'%)</span>';}
-  h+='<span class="t">Tarifa acordada <span class="fl-tag">'+flN(v.litros)+' L</span></span><span class="r"><input class="fl-in fl-num" id="flTar" inputmode="numeric" value="'+(v.tarifa||'')+'"> Gs/km</span>';
+  h+='<span class="t">Tarifa acordada <span class="fl-tag">'+flN(flLitros(v))+' L</span></span><span class="r"><input class="fl-in fl-num" id="flTar" inputmode="numeric" value="'+(v.tarifa||'')+'"> Gs/km</span>';
   if(k)h+='<span class="t fl-tot">A pagar (km GPS)</span><span class="r fl-tot">'+flGs(k*(v.tarifa||0))+'</span>';
   if(cob&&k)h+='<span class="t fl-sm">Si se pagara lo cobrado</span><span class="r fl-sm">'+flGs(v.km_cobrados*(v.tarifa||0))+'</span>';
   h+='</div><div class="fl-acc"><button class="chgbtn" onclick="flGuardarLiq('+v.numero+')">Guardar km cobrados y tarifa</button></div></div>';
@@ -2094,14 +2114,14 @@ function flBuscarRemito(t){
 function flSugerida(flId,litros){
   if(!flId||!(litros>0))return null;
   var r=flRango(litros);
-  var vs=FL.datos.viajes.filter(function(v){return v.fletero_id===+flId&&v.estado!=='anulado'&&v.tarifa>0&&flRango(v.litros)===r;});
+  var vs=FL.datos.viajes.filter(function(v){return v.fletero_id===+flId&&v.estado!=='anulado'&&v.tarifa>0&&flRango(flLitros(v))===r;});
   if(!vs.length)return {n:0,r:r};
   return {n:vs.length,r:r,prom:vs.reduce(function(s,v){return s+v.tarifa;},0)/vs.length,lista:vs.map(function(v){return v.tarifa;})};
 }
 function flVistaNuevo(){
   var N=FL.nuevo;if(!N){flNuevoReset();N=FL.nuevo;}
   if(FL.creado)return flVistaCreado();
-  var fls=FL.datos.fleteros.filter(function(f){return f.activo!=='no';});
+  var fls=flFleteros().filter(function(f){return f.activo!=='no';});
   var lit=N.paradas.reduce(function(s,p){return s+(+String(p.litros).replace(/\./g,'').replace(',','.')||0);},0);
   var fl=fls.filter(function(f){return f.id===+N.fletero;})[0];
   var sug=flSugerida(N.fletero,lit);
@@ -2119,13 +2139,13 @@ function flVistaNuevo(){
   }
   h+='<div class="fl-lbl">Remitos que lleva <span class="fl-tag">cliente, estancia y litros se completan desde ENTREGAS</span></div><div class="tw2"><table class="fl-tab"><thead><tr><th>Remito</th><th>Cliente</th><th>Estancia</th><th class="r">Litros</th><th></th></tr></thead><tbody>';
   N.paradas.forEach(function(p,i){
-    h+='<tr><td><input class="fl-in" value="'+flEsc(p.remito)+'" placeholder="001-0000…" onchange="flRemito('+i+',this.value)"></td>'
+    h+='<tr><td><input class="fl-in'+(p.nf?' fl-nf':'')+'" value="'+flEsc(p.remito)+'" placeholder="001-0000…" onchange="flRemito('+i+',this.value)"></td>'
       +'<td><input class="fl-in" value="'+flEsc(p.cliente)+'" onchange="FL.nuevo.paradas['+i+'].cliente=this.value"></td>'
       +'<td><input class="fl-in" value="'+flEsc(p.estancia)+'" onchange="FL.nuevo.paradas['+i+'].estancia=this.value"></td>'
       +'<td><input class="fl-in fl-num" inputmode="numeric" value="'+flEsc(p.litros===''?'':flN(+p.litros))+'" onchange="FL.nuevo.paradas['+i+'].litros=this.value.replace(/\\./g,\'\');flPintar()"></td>'
       +'<td>'+(N.paradas.length>1?'<button class="fl-x" onclick="FL.nuevo.paradas.splice('+i+',1);flPintar()" title="Quitar">✕</button>':'')+'</td></tr>';
   });
-  h+='</tbody></table></div><button class="chgbtn" style="margin-top:8px" onclick="FL.nuevo.paradas.push({remito:\'\',cliente:\'\',estancia:\'\',litros:\'\'});flPintar()">+ Agregar remito</button>';
+  h+='</tbody></table></div>'+flAvisoRemitos()+'<button class="chgbtn" style="margin-top:8px" onclick="FL.nuevo.paradas.push({remito:\'\',cliente:\'\',estancia:\'\',litros:\'\'});flPintar()">+ Agregar remito</button>';
   var cap=fl&&fl.capacidad?fl.capacidad:0;
   h+='<div style="margin-top:14px">Carga total: <b>'+flN(lit)+' L</b>'+(cap?' de '+flN(cap)+' L de capacidad del camión':'')+'</div>';
   if(cap)h+='<div class="pb"><div class="pf" style="width:'+Math.min(100,lit/cap*100)+'%;background:'+(lit>cap?'var(--r)':'var(--g)')+'"></div></div>'+(lit>cap?'<div class="fl-sub neg">Supera la capacidad del camión.</div>':'');
@@ -2138,10 +2158,53 @@ function flVistaNuevo(){
 function flRemito(i,val){
   var p=FL.nuevo.paradas[i];p.remito=val.trim();
   var r=flBuscarRemito(val);
+  p.nf=!r&&!!val.trim();
   if(r){p.remito=r.remito;p.cliente=r.cliente;p.estancia=r.estancia;p.litros=String(Math.round(r.litros));}
-  else if(val.trim())FL.err='';
   FL.nuevo.tarifaManual=FL.nuevo.tarifaManual&&!!FL.nuevo.tarifa;
   flPintar();
+}
+// Hora de la ultima actualizacion de los datos del dashboard
+function flGenerado(){
+  var g=String(APP_DATA.generado||''),m=g.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/);
+  if(!m)return '';var d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));
+  return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+}
+function flAvisoRemitos(){
+  var A=FL.actualizando,nf=FL.nuevo.paradas.filter(function(p){return p.nf;});
+  if(!nf.length&&!A)return '';
+  var h='<div class="fl-aviso">';
+  if(nf.length)h+='<div>No encontré '+(nf.length>1?'los remitos ':'el remito ')+'<b>'+nf.map(function(p){return flEsc(p.remito);}).join(', ')+'</b> en los datos del dashboard (actualizados el '+flGenerado()+').</div>';
+  if(!A)h+='<div class="fl-sub">Si ya está cargado en ENTREGAS y el Excel está guardado, traé los datos ahora (tarda unos 2 minutos). O completá cliente y estancia a mano y creá el viaje igual: los litros se completan solos en la próxima actualización.</div>'
+    +'<button class="fl-btn" style="margin-top:8px" onclick="flTraerExcel()">Traer datos del Excel ahora</button>';
+  else if(A.listo)h+='<div class="pos"><b>✓ Datos nuevos listos.</b></div><button class="fl-btn" style="margin-top:8px" onclick="flRecargar()">Recargar y seguir con este viaje</button>';
+  else if(A.error)h+='<div class="neg">'+flEsc(A.error)+'</div>';
+  else h+='<div><b>Actualizando datos del Excel…</b> ('+Math.max(0,Math.round((Date.now()-A.desde)/1000))+' s). Podés seguir cargando; te aviso cuando esté.</div>';
+  return h+'</div>';
+}
+function flHuella(){
+  // Identifica la version publicada del dashboard (cambia en cada actualizacion)
+  return fetch(location.href.split('#')[0].split('?')[0]+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();})
+    .then(function(t){var m=t.match(/"iv"\s*:\s*"([^"]+)"/);return m?m[1]:'';});
+}
+function flTraerExcel(){
+  FL.actualizando={desde:Date.now()};flPintar();
+  flHuella().then(function(base){
+    FL.actualizando.base=base;
+    return flApi({accion:'actualizar_dashboard'});
+  }).then(function(){
+    var poll=function(){
+      var A=FL.actualizando;if(!A||A.listo||A.error)return;
+      if(Date.now()-A.desde>8*60000){A.error='Tardó más de lo normal. Probá recargar la página en unos minutos.';flPintar();return;}
+      flHuella().then(function(h){if(h&&A.base&&h!==A.base){A.listo=true;}flPintar();if(!A.listo)setTimeout(poll,15000);})
+        .catch(function(){setTimeout(poll,15000);});
+    };
+    setTimeout(poll,45000);
+    var tick=setInterval(function(){if(!FL.actualizando||FL.actualizando.listo||FL.actualizando.error){clearInterval(tick);return;}if(FL.vista==='nuevo')flPintar();},5000);
+  }).catch(function(e){FL.actualizando.error='No se pudo disparar la actualización: '+e.message;flPintar();});
+}
+function flRecargar(){
+  try{sessionStorage.setItem('fl_borrador',JSON.stringify(FL.nuevo));}catch(e){}
+  location.reload();
 }
 function flCrear(){
   var N=FL.nuevo;
@@ -2174,17 +2237,17 @@ function flVistaFleteros(){
   var h='<div class="card" style="margin-bottom:14px"><div class="ct">Fleteros — tarifa promedio en Gs/km según litros, calculada con sus viajes</div><div class="tw2"><table><thead><tr>'
     +'<th>Fletero</th><th>Teléfono</th><th>Camión / chapa</th><th class="r">Capacidad</th>'+FL_RANGOS.map(function(r){return '<th class="r">'+r.t+'</th>';}).join('')
     +'<th class="r">Viajes</th><th class="r">Dif. km prom.</th><th></th></tr></thead><tbody>';
-  if(!FL.datos.fleteros.length)h+='<tr><td colspan="10" style="text-align:center;color:var(--t3);padding:1.5rem">Todavía no hay fleteros. Agregalos abajo.</td></tr>';
-  FL.datos.fleteros.forEach(function(f){
+  if(!flFleteros().length)h+='<tr><td colspan="10" style="text-align:center;color:var(--t3);padding:1.5rem">Todavía no hay fleteros. Agregalos abajo.</td></tr>';
+  flFleteros().forEach(function(f){
     var mios=vs.filter(function(v){return v.fletero_id===f.id;});
-    var rangos=FL_RANGOS.map(function(r,i){var x=mios.filter(function(v){return v.tarifa>0&&flRango(v.litros)===i;});
+    var rangos=FL_RANGOS.map(function(r,i){var x=mios.filter(function(v){return v.tarifa>0&&flRango(flLitros(v))===i;});
       return x.length?flN(x.reduce(function(s,v){return s+v.tarifa;},0)/x.length):'<span style="color:var(--t3)">—</span>';});
     var difs=mios.map(function(v){var k=flKmViaje(v)||flUltimoKm(v);return v.estado==='finalizado'&&k&&v.km_cobrados!==''?(v.km_cobrados-k)/k*100:null;}).filter(function(x){return x!=null;});
     var dp=difs.length?difs.reduce(function(s,x){return s+x;},0)/difs.length:null;
     h+='<tr'+(f.activo==='no'?' style="opacity:.5"':'')+'><td>'+flEsc(f.nombre)+'</td><td>'+flEsc(f.telefono)+'</td><td>'+flEsc([f.camion,f.chapa].filter(Boolean).join(' · '))+'</td>'
       +'<td class="r">'+(f.capacidad?flN(f.capacidad)+' L':'—')+'</td>'+rangos.map(function(x){return '<td class="r">'+x+'</td>';}).join('')
       +'<td class="r">'+mios.length+'</td><td class="r '+(dp!=null&&dp>5?'amb':'')+'">'+(dp==null?'—':(dp>0?'+':'')+fd(dp)+'%')+'</td>'
-      +'<td><button class="chgbtn" onclick="FL.editFl='+f.id+';flPintar()">Editar</button></td></tr>';
+      +'<td style="white-space:nowrap"><button class="chgbtn" onclick="FL.editFl='+f.id+';flPintar()">Editar</button> <button class="chgbtn neg" onclick="flEliminarFl('+f.id+')">Eliminar</button></td></tr>';
   });
   h+='</tbody></table></div><div class="fl-sub" style="margin-top:8px">Cada viaje nuevo actualiza el promedio de ese fletero en su rango de litros. "—" = todavía no hizo viajes de ese tamaño.</div></div>';
   var f=FL.editFl?FL.datos.fleteros.filter(function(x){return x.id===FL.editFl;})[0]:null;f=f||{};
@@ -2195,6 +2258,12 @@ function flVistaFleteros(){
     +(f.id?'<label class="fl-chk"><input type="checkbox" id="flfA"'+(f.activo==='no'?'':' checked')+'> Activo (aparece al crear viajes)</label>':'')
     +'<div class="fl-acc"><button class="fl-btn" onclick="flGuardarFl()">'+(f.id?'Guardar cambios':'Agregar fletero')+'</button>'+(f.id?'<button class="chgbtn" onclick="FL.editFl=null;flPintar()">Cancelar</button>':'')+'</div></div>';
   return h;
+}
+function flEliminarFl(id){
+  var f=FL.datos.fleteros.filter(function(x){return x.id===id;})[0];if(!f)return;
+  var nv=FL.datos.viajes.filter(function(v){return v.fletero_id===id;}).length;
+  if(!confirm('¿Eliminar a '+f.nombre+'?'+(nv?'\n\nTiene '+nv+' viaje'+(nv>1?'s':'')+': esos viajes se conservan con su nombre, km y tarifas.':'')))return;
+  flApi({accion:'eliminar_fletero',id:id}).then(function(){if(FL.editFl===id)FL.editFl=null;return flCargar();}).catch(function(e){alert('No se pudo eliminar: '+e.message);});
 }
 function flGuardarFl(){
   var o={id:FL.editFl||0,nombre:$$('flfN').value,telefono:$$('flfT').value,camion:$$('flfC').value,chapa:$$('flfP').value,
