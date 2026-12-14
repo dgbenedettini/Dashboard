@@ -114,6 +114,48 @@ select option{background:var(--s);color:var(--t);}
 }
 /* Modo privado: oculta margenes, ganancias y costos (toggle "Ocultar ganancias") */
 body.priv-on .priv{display:none !important;}
+/* ─── Pestaña Fletes ─── */
+.fl-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.fl-pill{background:var(--s);border:1px solid var(--bd2);color:var(--t2);padding:7px 14px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:14px;}
+.fl-pill.on{background:var(--gl);border-color:var(--g);color:var(--g);font-weight:600;}
+.fl-pill.fl-act{margin-left:auto;}
+.fl-msg{padding:1.5rem;text-align:center;color:var(--t3);font-size:14px;}
+.fl-row{cursor:pointer;}
+.fl-row.fl-sel td{background:var(--gl);}
+.fl-mesbar{font-size:13px;color:var(--t2);margin:-4px 0 12px;display:flex;align-items:center;gap:8px;}
+.fl-mes{width:auto;padding:5px 8px;}
+#t-fle a{color:var(--b);}
+.fl-mapa{height:420px;border-radius:10px;overflow:hidden;border:1px solid var(--bd2);background:var(--s2);display:flex;align-items:center;justify-content:center;}
+.fl-ley{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--t3);margin-top:6px;}
+.fl-ley i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px;}
+.fl-acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.fl-par{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:14px;}
+.fl-par:last-child{border-bottom:none;}
+.fl-n{width:24px;height:24px;border-radius:50%;background:var(--b);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;}
+.fl-n0{background:var(--s2);color:var(--t3);}
+.fl-sub{font-size:12.5px;color:var(--t3);margin-top:2px;line-height:1.45;}
+.fl-liq{display:grid;grid-template-columns:1fr auto;gap:7px 12px;font-size:14px;align-items:center;}
+.fl-liq .t{color:var(--t2);}
+.fl-liq .r{text-align:right;}
+.fl-tot{border-top:1px solid var(--bd2);padding-top:8px;font-weight:600;font-size:16px;color:var(--t) !important;}
+.fl-sm{font-size:12.5px;color:var(--t3) !important;}
+.fl-tag{font-size:11px;color:var(--t3);background:var(--s2);padding:2px 7px;border-radius:6px;margin-left:4px;text-transform:none;letter-spacing:0;}
+.fl-in{background:var(--s2);border:1px solid var(--bd2);color:var(--t);border-radius:7px;padding:7px 9px;font-family:inherit;font-size:14px;width:100%;box-sizing:border-box;}
+.fl-num{width:110px;text-align:right;}
+.fl-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.fl-row2 label,.fl-lbl{font-size:12px;color:var(--t2);display:flex;flex-direction:column;gap:4px;}
+.fl-lbl{display:block;margin:6px 0;}
+.fl-tab td{padding:4px 4px;}
+.fl-tab .fl-in{padding:6px 7px;}
+.fl-x{background:none;border:none;color:var(--t3);cursor:pointer;font-size:15px;}
+.fl-btn{background:var(--g);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer;font-family:inherit;font-size:14px;}
+.fl-btn:disabled{opacity:.6;}
+.fl-ol{padding-left:20px;font-size:14px;line-height:1.6;color:var(--t2);}
+.fl-pre{white-space:pre-wrap;background:var(--s2);border-radius:10px;padding:12px;font-family:inherit;font-size:14px;}
+.fl-chk{font-size:13px;color:var(--t2);display:flex;gap:6px;align-items:center;}
+.fl-pin{background:var(--b,#4a90e2);border:2px solid #fff;border-radius:50%;color:#fff;font:700 12px sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.5);}
+@media(max-width:768px){#t-fle .cg4{grid-template-columns:repeat(2,1fr);}.fl-row2{grid-template-columns:1fr;}.fl-mapa{height:320px;}.fl-pill.fl-act{margin-left:0;}}
+
 /* ===== Pestaña Demanda (prefijo dm-) ===== */
 .dm-alerta{display:flex;gap:14px;align-items:flex-start;background:var(--rl);border:1px solid rgba(224,86,86,.45);border-radius:12px;padding:12px 16px;margin-bottom:14px;cursor:pointer;}
 .dm-ic{font-size:22px;line-height:1;}
@@ -230,6 +272,7 @@ body.priv-on #btnPriv{background:var(--g);color:#fff;}
       <button class="tab" data-t="cond">Condiciones</button>
       <button class="tab" data-t="stk">Stock & PPP</button>
       <button class="tab" data-t="dem" id="btnDem" style="display:none;">Demanda</button>
+      <button class="tab" data-t="fle" id="btnFle" style="display:none;">Fletes</button>
       <button class="tab" data-t="saldoAA" id="btnSaldoAA" style="display:none;">Saldos AA</button>
       <button class="tab priv" data-t="sen">Sensibilidad</button>
     </div>
@@ -243,6 +286,7 @@ body.priv-on #btnPriv{background:var(--g);color:#fff;}
     <div class="tc" id="t-cond"></div>
     <div class="tc" id="t-stk"></div>
     <div class="tc" id="t-dem"></div>
+    <div class="tc" id="t-fle"></div>
     <div class="tc" id="t-sen"></div>
     <div class="tc" id="t-prov"></div>
   </div>
@@ -672,6 +716,7 @@ function buildDash(rows,ppp,dC){
   tabProv(dC||null);
   tabSaldoAA();
   try{tabDem();}catch(e){console.error("Demanda:",e);}
+  try{tabFle();}catch(e){console.error("Fletes:",e);}
   // Listeners de pestanas: solo una vez (buildDash puede re-ejecutarse con el toggle)
   if(!window._tabsBound){
     window._tabsBound=true;
@@ -1756,6 +1801,406 @@ function tabDem(){
     demSincronizar();
   }
   demPintar();
+}
+
+// ── TAB: FLETES ───────────────────────────────────────────────
+// Viajes de los fleteros: se crean aca, el chofer graba el recorrido con la app
+// (repo Fletes) y aca se ve el mapa, los km GPS y la liquidacion.
+// Los datos viven en el Apps Script de Fletes (planilla privada), no en el Excel.
+var FL={URL:'https://script.google.com/macros/s/AKfycby0Rz40hvQs-JQvQ6CksRhYKMDFYmeIM1VbYmaYiR_g3Qh_CA36B1bwKyIe5Mhh6ODs/exec',APP:'https://dgbenedettini.github.io/Fletes/',
+  datos:null,vista:'viajes',sel:null,puntos:{},cargando:false,err:'',mes:null,nuevo:null,creado:null,editFl:null,mapa:null};
+var FL_RANGOS=[{h:5500,t:'Hasta 5.500 L'},{h:8000,t:'5.500–8.000 L'},{h:Infinity,t:'Más de 8.000 L'}];
+function flToken(){return (APP_DATA&&APP_DATA.fletes_token)||'';}
+function flOn(){return FL.URL.indexOf('https://')===0&&!!flToken();}
+function flApi(body){
+  body.token=flToken();
+  return fetch(FL.URL,{method:'POST',body:JSON.stringify(body)}).then(function(r){return r.json();})
+    .then(function(r){if(!r||!r.ok)throw new Error((r&&r.error)||'Error del servidor');return r;});
+}
+function flEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function flGs(v){return 'Gs '+Math.round(v||0).toLocaleString('es-PY');}
+function flN(v){return Math.round(v||0).toLocaleString('es-PY');}
+function flKm(v){return (v==null||v==='')?'—':Math.round(v).toLocaleString('es-PY');}
+function flHora(t){if(!t)return '';var d=new Date(t*1000);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+function flDia(t){if(!t)return '';var d=new Date(t*1000);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2);}
+function flFecha(s){var m=String(s||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]):null;}
+function flHoy(){var d=new Date();return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();}
+function flRango(l){for(var i=0;i<FL_RANGOS.length;i++)if((l||0)<=FL_RANGOS[i].h)return i;return FL_RANGOS.length-1;}
+
+// Distancia en km entre dos puntos [.., .., lat, lon]
+function flDist(a,b){var R=6371,dLa=(b[2]-a[2])*Math.PI/180,dLo=(b[3]-a[3])*Math.PI/180,
+  x=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(a[2]*Math.PI/180)*Math.cos(b[2]*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2);
+  return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+function flKmPuntos(ps){var k=0;for(var i=1;i<ps.length;i++)k+=flDist(ps[i-1],ps[i]);return k;}
+
+// Km del viaje: con el recorrido descargado, el calculado; si no, el que informo el celular
+function flKmViaje(v){var p=FL.puntos[v.numero];if(p&&p.length>1)return flKmPuntos(p);return v.km_app===''?null:v.km_app;}
+function flEventos(v,tipo){return (v.eventos||[]).filter(function(e){return e.tipo===tipo;});}
+function flUltimoKm(v){var k=v.km_app;(v.eventos||[]).forEach(function(e){if(e.km!==''&&(k===''||e.km>k))k=e.km;});return k===''?null:k;}
+
+function flEstado(v){
+  if(v.estado==='anulado')return {c:'bb',t:'Anulado'};
+  if(v.estado==='pendiente'){
+    var f=flFecha(v.fecha),hoy=new Date();hoy.setHours(0,0,0,0);
+    return f&&f<hoy?{c:'br',t:'No inició el viaje'}:{c:'bb',t:'Pendiente de salir'};
+  }
+  if(v.estado==='en_curso'){
+    var u=v.ult_contacto?new Date(String(v.ult_contacto).replace(' ','T')):null;
+    var min=u?Math.round((Date.now()-u.getTime())/60000):null;
+    return {c:'bb',t:'En curso'+(min!=null&&min>30?' · sin señal desde '+('0'+u.getHours()).slice(-2)+':'+('0'+u.getMinutes()).slice(-2):'')};
+  }
+  var km=flKmViaje(v)||flUltimoKm(v);
+  if(v.km_cobrados===''||v.km_cobrados==null)return {c:'ba',t:'Falta km cobrados'};
+  if(km){var dif=v.km_cobrados-km;if(Math.abs(dif)/km>0.05)return {c:'ba',t:'Diferencia '+(dif>0?'+':'')+Math.round(dif)+' km'};}
+  return {c:'bg',t:'OK'};
+}
+
+// ── Entrada desde buildDash ──
+function tabFle(){
+  var btn=$$('btnFle'),el=$$('t-fle');
+  if(!btn||!el)return;
+  if(!flOn()){btn.style.display='none';return;}
+  btn.style.display='';
+  if(!FL._bound){FL._bound=true;btn.addEventListener('click',function(){if(!FL.datos&&!FL.cargando)flCargar();else flPintar();});}
+  flPintar();
+}
+function flCargar(){
+  FL.cargando=true;FL.err='';flPintar();
+  return flApi({accion:'listar'}).then(function(r){
+    FL.datos={fleteros:r.fleteros||[],viajes:(r.viajes||[]).sort(function(a,b){return b.numero-a.numero;})};
+    FL.cargando=false;flPintar();
+  }).catch(function(e){FL.cargando=false;FL.err='No se pudo conectar con el servidor de fletes ('+e.message+').';flPintar();});
+}
+
+function flPintar(){
+  var el=$$('t-fle');if(!el)return;
+  var nav='<div class="fl-nav">'+[['viajes','Viajes'],['nuevo','+ Nuevo viaje'],['fleteros','Fleteros']].map(function(x){
+      return '<button class="fl-pill'+(FL.vista===x[0]?' on':'')+'" onclick="flVista(\''+x[0]+'\')">'+x[1]+'</button>';}).join('')
+    +'<button class="fl-pill fl-act" onclick="flCargar()" title="Volver a leer del servidor">↻ Actualizar</button></div>';
+  if(FL.cargando&&!FL.datos){el.innerHTML=nav+'<div class="card fl-msg">Cargando fletes…</div>';return;}
+  if(FL.err&&!FL.datos){el.innerHTML=nav+'<div class="card fl-msg neg">'+flEsc(FL.err)+'</div>';return;}
+  if(!FL.datos){el.innerHTML=nav+'<div class="card fl-msg">Abrí la pestaña para cargar los fletes.</div>';return;}
+  var h=nav+(FL.err?'<div class="card fl-msg neg" style="margin-bottom:12px">'+flEsc(FL.err)+'</div>':'');
+  if(FL.vista==='nuevo')h+=flVistaNuevo();
+  else if(FL.vista==='fleteros')h+=flVistaFleteros();
+  else h+=flVistaViajes();
+  el.innerHTML=h;
+  if(FL.vista==='viajes'&&FL.sel)flDibujarMapa();
+}
+function flVista(v){FL.vista=v;FL.err='';if(v==='nuevo'&&!FL.nuevo)flNuevoReset();flPintar();}
+
+// ── VIAJES ──
+function flVistaViajes(){
+  var vs=FL.datos.viajes;
+  var meses={};vs.forEach(function(v){var f=flFecha(v.fecha);if(f)meses[f.getFullYear()*100+f.getMonth()]=1;});
+  var lm=Object.keys(meses).map(Number).sort(function(a,b){return b-a;});
+  if(FL.mes==null)FL.mes=lm.length?lm[0]:(new Date().getFullYear()*100+new Date().getMonth());
+  var mn=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  var delMes=vs.filter(function(v){var f=flFecha(v.fecha);return FL.mes===-1||(f&&f.getFullYear()*100+f.getMonth()===FL.mes);});
+  var act=delMes.filter(function(v){return v.estado!=='anulado';});
+  var km=0,pagar=0,dif=0,ndif=0,curso=0,sinDatos=0;
+  act.forEach(function(v){
+    var k=flKmViaje(v)||flUltimoKm(v);
+    if(v.estado==='en_curso')curso++;
+    if(v.estado==='pendiente')sinDatos++;
+    if(k&&v.estado==='finalizado'){km+=k;pagar+=k*(v.tarifa||0);
+      if(v.km_cobrados!==''&&v.km_cobrados!=null){dif+=v.km_cobrados-k;if(Math.abs(v.km_cobrados-k)/k>0.05)ndif++;}}
+  });
+  var sel='<select class="fl-in fl-mes" onchange="FL.mes=+this.value;FL.sel=null;flPintar()">'
+    +lm.map(function(m){return '<option value="'+m+'"'+(m===FL.mes?' selected':'')+'>'+mn[m%100]+' '+Math.floor(m/100)+'</option>';}).join('')
+    +'<option value="-1"'+(FL.mes===-1?' selected':'')+'>Todos</option></select>';
+  var h='<div class="fl-mesbar">Período: '+sel+'</div><div class="cg4">'
+    +'<div class="cc"><div class="ccl">Viajes</div><div class="ccv">'+act.length+'</div><div class="ccp">'+curso+' en curso · '+sinDatos+' sin salir</div></div>'
+    +'<div class="cc"><div class="ccl">Km GPS</div><div class="ccv">'+flN(km)+'</div><div class="ccp">viajes finalizados, ida + vuelta</div></div>'
+    +'<div class="cc"><div class="ccl">A pagar fletes</div><div class="ccv">'+flGs(pagar)+'</div><div class="ccp">km GPS × tarifa</div></div>'
+    +'<div class="cc"><div class="ccl">Dif. km cobrados</div><div class="ccv '+(dif>0?'amb':'')+'">'+(dif>0?'+':'')+flN(dif)+' km</div><div class="ccp">'+ndif+' viaje'+(ndif===1?'':'s')+' con diferencia &gt; 5%</div></div>'
+    +'</div>';
+  h+='<div class="card" style="margin-bottom:14px"><div class="ct">Viajes — clic en un viaje para ver el recorrido</div><div class="tw2"><table><thead><tr>'
+    +'<th>Viaje</th><th>Salida</th><th>Fletero</th><th>Destinos</th><th class="r">Litros</th><th class="r">Km GPS</th><th class="r">Km cobrados</th><th class="r">A pagar</th><th>Estado</th></tr></thead><tbody>';
+  if(!delMes.length)h+='<tr><td colspan="9" style="text-align:center;color:var(--t3);padding:1.5rem">Sin viajes en este período. Creá uno en "+ Nuevo viaje".</td></tr>';
+  delMes.forEach(function(v){
+    var e=flEstado(v),k=flKmViaje(v)||flUltimoKm(v);
+    var cl={};(v.paradas||[]).forEach(function(p){var c=p.cliente||'';(cl[c]=cl[c]||[]).push(p.estancia||p.remito);});
+    var dest=Object.keys(cl).map(function(c){return '<b>'+flEsc(c)+'</b> · '+flEsc(cl[c].join(', '));}).join(' / ');
+    var cob=v.km_cobrados!==''&&v.km_cobrados!=null;
+    var difCl=cob&&k&&Math.abs(v.km_cobrados-k)/k>0.05?' amb':'';
+    h+='<tr class="fl-row'+(FL.sel===v.numero?' fl-sel':'')+'" onclick="flVer('+v.numero+')">'
+      +'<td>#'+('000'+v.numero).slice(-4)+'</td><td>'+flEsc(String(v.fecha).slice(0,5))+'</td><td>'+flEsc(v.fletero)+'</td><td>'+dest+'</td>'
+      +'<td class="r">'+flN(v.litros)+'</td><td class="r">'+flKm(k)+'</td><td class="r'+difCl+'">'+(cob?flKm(v.km_cobrados):'—')+'</td>'
+      +'<td class="r">'+(k&&v.estado==='finalizado'?flGs(k*(v.tarifa||0)):'—')+'</td><td><span class="badge '+e.c+'">'+flEsc(e.t)+'</span></td></tr>';
+  });
+  h+='</tbody></table></div></div>';
+  if(FL.sel)h+=flDetalle(FL.datos.viajes.filter(function(v){return v.numero===FL.sel;})[0]);
+  return h;
+}
+function flVer(n){
+  FL.sel=FL.sel===n?null:n;flPintar();
+  if(FL.sel&&!FL.puntos[n]){
+    flApi({accion:'puntos_viaje',numero:n}).then(function(r){FL.puntos[n]=r.puntos||[];if(FL.sel===n)flPintar();})
+      .catch(function(e){FL.err='No se pudo traer el recorrido: '+e.message;flPintar();});
+  }
+}
+
+function flTramos(v){
+  // Corta el recorrido en tramos usando las horas de descarga
+  var ps=FL.puntos[v.numero]||[],desc=flEventos(v,'descarga').slice().sort(function(a,b){return a.t-b.t;});
+  var nombres={};(v.paradas||[]).forEach(function(p){nombres[p.orden]=p.estancia||p.remito;});
+  var cortes=desc.map(function(d){return {t:d.t,nom:nombres[d.parada]||('Parada '+d.parada)};});
+  var tr=[],desde='Depósito',ini=0;
+  cortes.forEach(function(c){
+    var seg=ps.filter(function(p){return p[1]>=ini&&p[1]<=c.t;});
+    tr.push({de:desde,a:c.nom,km:flKmPuntos(seg),pts:seg});desde=c.nom;ini=c.t;
+  });
+  var fin=ps.filter(function(p){return p[1]>=ini;});
+  if(fin.length>1||!cortes.length)tr.push({de:desde,a:v.estado==='finalizado'?'Fin del viaje':'último punto',km:flKmPuntos(fin),pts:fin,vuelta:!!cortes.length});
+  return tr;
+}
+
+function flDetalle(v){
+  if(!v)return '';
+  var ps=FL.puntos[v.numero];
+  var ini=flEventos(v,'inicio')[0],fin=flEventos(v,'fin')[0]||flEventos(v,'fin_auto')[0];
+  var desc={};flEventos(v,'descarga').forEach(function(e){desc[e.parada]=e;});
+  var h='<div class="g2 fl-det"><div class="card"><div class="ct">Viaje #'+('000'+v.numero).slice(-4)+' · '+flEsc(v.fletero)+' · '+flEsc(v.fecha)
+    +(ini?' · '+flHora(ini.t)+(fin?' → '+flHora(fin.t)+(flDia(fin.t)!==flDia(ini.t)?' ('+flDia(fin.t)+')':''):''):'')+'</div>';
+  if(!ps)h+='<div class="fl-mapa fl-msg">Cargando recorrido…</div>';
+  else if(ps.length<2)h+='<div class="fl-mapa fl-msg">'+(v.estado==='pendiente'?'El chofer todavía no inició el viaje.':'Todavía no llegaron puntos del recorrido (se suben cuando el celular tiene señal).')+'</div>';
+  else h+='<div class="fl-mapa" id="flMapa"></div><div class="fl-ley"><span><i style="background:#4a90e2"></i>Ida</span><span><i style="background:#e0982f"></i>Entre paradas</span><span><i style="background:#2fa06f"></i>Vuelta</span><span>'+flN(ps.length)+' puntos GPS</span></div>';
+  h+='<div class="fl-acc">';
+  if(v.estado!=='anulado')h+='<button class="chgbtn" onclick="flWhats('+v.numero+')">Enviar link al chofer (WhatsApp)</button><button class="chgbtn" onclick="flCopiar('+v.numero+')">Copiar link</button>';
+  if(v.estado==='pendiente')h+='<button class="chgbtn neg" onclick="flAnular('+v.numero+')">Anular viaje</button>';
+  h+='</div></div><div>';
+  // Paradas
+  h+='<div class="card" style="margin-bottom:14px"><div class="ct">Paradas</div>';
+  (v.paradas||[]).forEach(function(p){
+    var d=desc[p.orden];
+    h+='<div class="fl-par"><span class="fl-n'+(d?'':' fl-n0')+'">'+p.orden+'</span><div><b>'+flEsc(p.estancia||'—')+'</b> · '+flEsc(p.cliente)
+      +' · Rto '+flEsc(p.remito)+(p.litros?' · '+flN(p.litros)+' L':'')
+      +'<div class="fl-sub">'+(d?'Descargó '+flDia(d.t)+' '+flHora(d.t)+(d.lat!==''?' · <a href="https://www.google.com/maps?q='+d.lat+','+d.lon+'" target="_blank" rel="noopener">ver punto</a>':''):'Sin marcar descarga')+'</div></div></div>';
+  });
+  h+='</div>';
+  // Liquidacion
+  var k=flKmViaje(v)||flUltimoKm(v);
+  h+='<div class="card"><div class="ct">Liquidación del flete</div><div class="fl-liq">';
+  if(ps&&ps.length>1)flTramos(v).forEach(function(t){h+='<span class="t">'+flEsc(t.de)+' → '+flEsc(t.a)+'</span><span class="r">'+flKm(t.km)+' km</span>';});
+  h+='<span class="t"><b>Km GPS (ida + vuelta)</b></span><span class="r"><b>'+flKm(k)+' km</b></span>';
+  h+='<span class="t">Km cobrados por el fletero</span><span class="r"><input class="fl-in fl-num" id="flKmC" inputmode="numeric" value="'+(v.km_cobrados===''?'':v.km_cobrados)+'"></span>';
+  var cob=v.km_cobrados!==''&&v.km_cobrados!=null;
+  if(cob&&k){var df=v.km_cobrados-k;h+='<span class="t">Diferencia</span><span class="r '+(Math.abs(df)/k>0.05?'amb':'')+'">'+(df>0?'+':'')+flN(df)+' km ('+fd(df/k*100)+'%)</span>';}
+  h+='<span class="t">Tarifa acordada <span class="fl-tag">'+flN(v.litros)+' L</span></span><span class="r"><input class="fl-in fl-num" id="flTar" inputmode="numeric" value="'+(v.tarifa||'')+'"> Gs/km</span>';
+  if(k)h+='<span class="t fl-tot">A pagar (km GPS)</span><span class="r fl-tot">'+flGs(k*(v.tarifa||0))+'</span>';
+  if(cob&&k)h+='<span class="t fl-sm">Si se pagara lo cobrado</span><span class="r fl-sm">'+flGs(v.km_cobrados*(v.tarifa||0))+'</span>';
+  h+='</div><div class="fl-acc"><button class="chgbtn" onclick="flGuardarLiq('+v.numero+')">Guardar km cobrados y tarifa</button></div></div>';
+  h+='</div></div>';
+  return h;
+}
+
+function flDibujarMapa(){
+  var v=FL.datos.viajes.filter(function(x){return x.numero===FL.sel;})[0],div=$$('flMapa');
+  if(!v||!div)return;
+  flLeaflet(function(){
+    if(!$$('flMapa'))return;
+    if(FL.mapa){try{FL.mapa.remove();}catch(e){}FL.mapa=null;}
+    var m=L.map('flMapa',{scrollWheelZoom:false});FL.mapa=m;
+    var sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imágenes © Esri'});
+    var calles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
+    sat.addTo(m);L.control.layers({'Satélite':sat,'Calles':calles},null,{position:'topright'}).addTo(m);
+    var tr=flTramos(v),todo=[];
+    tr.forEach(function(t,i){
+      var ll=t.pts.map(function(p){return [p[2],p[3]];});todo=todo.concat(ll);
+      var col=i===0?'#4a90e2':(t.vuelta?'#2fa06f':'#e0982f');
+      if(ll.length>1)L.polyline(ll,{color:col,weight:4,opacity:.9,dashArray:t.vuelta?'6 6':null}).addTo(m)
+        .bindTooltip(flEsc(t.de)+' → '+flEsc(t.a)+': '+flKm(t.km)+' km');
+    });
+    var ps=FL.puntos[v.numero];
+    L.circleMarker([ps[0][2],ps[0][3]],{radius:7,color:'#fff',fillColor:'#2a313c',fillOpacity:1,weight:2}).addTo(m).bindTooltip('Salida '+flHora(ps[0][1]));
+    var nombres={};(v.paradas||[]).forEach(function(p){nombres[p.orden]=p.estancia||p.remito;});
+    flEventos(v,'descarga').forEach(function(e){
+      if(e.lat===''||e.lon==='')return;
+      L.marker([e.lat,e.lon],{icon:L.divIcon({className:'fl-pin',html:'<span>'+e.parada+'</span>',iconSize:[24,24]})})
+        .addTo(m).bindTooltip(flEsc(nombres[e.parada]||'')+' · descargó '+flHora(e.t));
+    });
+    if(todo.length)m.fitBounds(todo,{padding:[20,20]});
+    // Al tocar el mapa muestra la hora del punto mas cercano
+    m.on('click',function(ev){
+      var best=null,bd=1e9;ps.forEach(function(p){var d=Math.abs(p[2]-ev.latlng.lat)+Math.abs(p[3]-ev.latlng.lng);if(d<bd){bd=d;best=p;}});
+      if(best)L.popup().setLatLng([best[2],best[3]]).setContent(flDia(best[1])+' '+flHora(best[1])+' · '+best[5]+' km/h').openOn(m);
+    });
+  });
+}
+function flLeaflet(cb){
+  if(window.L&&window.L.map)return cb();
+  if(FL._llCb){FL._llCb.push(cb);return;}
+  FL._llCb=[cb];
+  var c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);
+  var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+  s.onload=function(){var q=FL._llCb;FL._llCb=null;q.forEach(function(f){try{f();}catch(e){console.error(e);}});};
+  s.onerror=function(){FL._llCb=null;var d=$$('flMapa');if(d)d.innerHTML='<div class="fl-msg">No se pudo cargar el mapa.</div>';};
+  document.head.appendChild(s);
+}
+
+function flGuardarLiq(n){
+  var kc=$$('flKmC').value.replace(/\./g,'').replace(',','.').trim(),ta=$$('flTar').value.replace(/\./g,'').replace(',','.').trim();
+  flApi({accion:'editar_viaje',viaje:{numero:n,km_cobrados:kc,tarifa:ta}}).then(function(){
+    var v=FL.datos.viajes.filter(function(x){return x.numero===n;})[0];
+    if(v){v.km_cobrados=kc===''?'':+kc;v.tarifa=ta===''?'':+ta;}flPintar();
+  }).catch(function(e){alert('No se pudo guardar: '+e.message);});
+}
+function flAnular(n){
+  if(!confirm('¿Anular el viaje #'+n+'? El link del chofer deja de funcionar.'))return;
+  flApi({accion:'editar_viaje',viaje:{numero:n,estado:'anulado'}}).then(function(){flCargar();}).catch(function(e){alert(e.message);});
+}
+function flLink(v){return FL.APP+'v/#'+v.codigo;}
+function flTel(t){var d=String(t||'').replace(/\D/g,'');if(!d)return '';if(d.indexOf('595')===0)return d;if(d.charAt(0)==='0')return '595'+d.slice(1);if(d.length===9)return '595'+d;return d;}
+function flMensaje(v){
+  var est=(v.paradas||[]).map(function(p){return p.estancia||p.remito;}).join(', ');
+  var cli={};(v.paradas||[]).forEach(function(p){if(p.cliente)cli[p.cliente]=1;});
+  return 'Hola '+String(v.fletero).split(' ')[0]+', viaje #'+('000'+v.numero).slice(-4)+' de Latitud Sur — '+v.fecha+'.\n'
+    +'Paradas: '+est+(Object.keys(cli).length?' ('+Object.keys(cli).join(', ')+')':'')+'.\n\n'
+    +'Antes de salir tocá este link para abrir el viaje en la app:\n'+flLink(v)
+    +'\n\n¿No tenés la app? Instalala acá: '+FL.APP;
+}
+function flWhats(n){
+  var v=FL.datos.viajes.filter(function(x){return x.numero===n;})[0];if(!v)return;
+  var fl=FL.datos.fleteros.filter(function(f){return f.id===v.fletero_id;})[0];
+  window.open('https://wa.me/'+flTel(fl&&fl.telefono)+'?text='+encodeURIComponent(flMensaje(v)),'_blank');
+}
+function flCopiar(n){
+  var v=FL.datos.viajes.filter(function(x){return x.numero===n;})[0];if(!v)return;
+  var t=flMensaje(v);
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){alert('Mensaje copiado. Pegalo en WhatsApp.');},function(){prompt('Copiá el mensaje:',t);});
+  else prompt('Copiá el mensaje:',t);
+}
+
+// ── NUEVO VIAJE ──
+function flNuevoReset(){FL.nuevo={fletero:'',fecha:flHoy(),tarifa:'',tarifaManual:false,por:'',notas:'',paradas:[{remito:'',cliente:'',estancia:'',litros:''}]};FL.creado=null;}
+function flEntregasIdx(){
+  if(FL._ent&&FL._entN===Object.keys(APP_DATA.campanas||{}).join())return FL._ent;
+  var idx={};
+  Object.keys(APP_DATA.campanas||{}).forEach(function(c){
+    ((APP_DATA.campanas[c]||{}).entregas||[]).forEach(function(e){
+      if(!e||e.length<5||!e[0])return;var k=rtoClave(e[0]);
+      var o=idx[k]||(idx[k]={remito:String(e[0]).trim(),cliente:String(e[1]||'').trim(),estancia:String(e[2]||'').trim(),litros:0});
+      o.litros+=n(e[4]);if(!o.estancia&&e[2])o.estancia=String(e[2]).trim();
+    });
+  });
+  FL._ent=idx;FL._entN=Object.keys(APP_DATA.campanas||{}).join();return idx;
+}
+function flBuscarRemito(t){
+  var s=String(t||'').trim();if(!s)return null;var idx=flEntregasIdx();
+  if(/^\d+$/.test(s))return idx['1-'+(+s)]||null;
+  return idx[rtoClave(s)]||null;
+}
+function flSugerida(flId,litros){
+  if(!flId||!(litros>0))return null;
+  var r=flRango(litros);
+  var vs=FL.datos.viajes.filter(function(v){return v.fletero_id===+flId&&v.estado!=='anulado'&&v.tarifa>0&&flRango(v.litros)===r;});
+  if(!vs.length)return {n:0,r:r};
+  return {n:vs.length,r:r,prom:vs.reduce(function(s,v){return s+v.tarifa;},0)/vs.length,lista:vs.map(function(v){return v.tarifa;})};
+}
+function flVistaNuevo(){
+  var N=FL.nuevo;if(!N){flNuevoReset();N=FL.nuevo;}
+  if(FL.creado)return flVistaCreado();
+  var fls=FL.datos.fleteros.filter(function(f){return f.activo!=='no';});
+  var lit=N.paradas.reduce(function(s,p){return s+(+String(p.litros).replace(/\./g,'').replace(',','.')||0);},0);
+  var fl=fls.filter(function(f){return f.id===+N.fletero;})[0];
+  var sug=flSugerida(N.fletero,lit);
+  if(sug&&sug.n&&!N.tarifaManual)N.tarifa=String(Math.round(sug.prom/50)*50);
+  var h='<div class="g2"><div class="card"><div class="ct">Nuevo viaje</div>';
+  if(!fls.length)h+='<div class="fl-msg amb">Primero cargá los fleteros en la pestaña "Fleteros".</div>';
+  h+='<div class="fl-row2"><label>Fletero<select class="fl-in" onchange="FL.nuevo.fletero=this.value;FL.nuevo.tarifaManual=false;flPintar()"><option value="">Elegí…</option>'
+    +fls.map(function(f){return '<option value="'+f.id+'"'+(+N.fletero===f.id?' selected':'')+'>'+flEsc(f.nombre)+(f.camion||f.chapa?' — '+flEsc([f.camion,f.chapa].filter(Boolean).join(' · ')):'')+'</option>';}).join('')
+    +'</select></label><label>Fecha de salida<input class="fl-in" value="'+flEsc(N.fecha)+'" onchange="FL.nuevo.fecha=this.value" placeholder="dd/mm/aaaa"></label></div>';
+  h+='<div class="fl-row2"><label>Tarifa acordada (Gs/km)<input class="fl-in" inputmode="numeric" value="'+flEsc(N.tarifa)+'" oninput="FL.nuevo.tarifa=this.value;FL.nuevo.tarifaManual=true"></label>'
+    +'<label>Cargado por<select class="fl-in" onchange="FL.nuevo.por=this.value"><option value="">—</option>'+['Diego','Alexis','Juan'].map(function(x){return '<option'+(N.por===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select></label></div>';
+  if(N.fletero&&lit>0){
+    h+='<div class="fl-sub" style="margin:-4px 0 10px">'+(sug.n?'Sugerida para <b>'+flN(lit)+' L</b>: promedio de '+flEsc(fl?fl.nombre.split(' ')[0]:'')+' en sus viajes de '+FL_RANGOS[sug.r].t.replace('Hasta','hasta').replace('Más','más')+' ('+sug.n+' viaje'+(sug.n>1?'s':'')+': '+sug.lista.map(flN).join(' · ')+'). Se puede cambiar.'
+      :'Sin viajes anteriores de este fletero de '+FL_RANGOS[sug.r].t.replace('Hasta','hasta').replace('Más','más')+': cargá la tarifa acordada.')+'</div>';
+  }
+  h+='<div class="fl-lbl">Remitos que lleva <span class="fl-tag">cliente, estancia y litros se completan desde ENTREGAS</span></div><div class="tw2"><table class="fl-tab"><thead><tr><th>Remito</th><th>Cliente</th><th>Estancia</th><th class="r">Litros</th><th></th></tr></thead><tbody>';
+  N.paradas.forEach(function(p,i){
+    h+='<tr><td><input class="fl-in" value="'+flEsc(p.remito)+'" placeholder="001-0000…" onchange="flRemito('+i+',this.value)"></td>'
+      +'<td><input class="fl-in" value="'+flEsc(p.cliente)+'" onchange="FL.nuevo.paradas['+i+'].cliente=this.value"></td>'
+      +'<td><input class="fl-in" value="'+flEsc(p.estancia)+'" onchange="FL.nuevo.paradas['+i+'].estancia=this.value"></td>'
+      +'<td><input class="fl-in fl-num" inputmode="numeric" value="'+flEsc(p.litros===''?'':flN(+p.litros))+'" onchange="FL.nuevo.paradas['+i+'].litros=this.value.replace(/\\./g,\'\');flPintar()"></td>'
+      +'<td>'+(N.paradas.length>1?'<button class="fl-x" onclick="FL.nuevo.paradas.splice('+i+',1);flPintar()" title="Quitar">✕</button>':'')+'</td></tr>';
+  });
+  h+='</tbody></table></div><button class="chgbtn" style="margin-top:8px" onclick="FL.nuevo.paradas.push({remito:\'\',cliente:\'\',estancia:\'\',litros:\'\'});flPintar()">+ Agregar remito</button>';
+  var cap=fl&&fl.capacidad?fl.capacidad:0;
+  h+='<div style="margin-top:14px">Carga total: <b>'+flN(lit)+' L</b>'+(cap?' de '+flN(cap)+' L de capacidad del camión':'')+'</div>';
+  if(cap)h+='<div class="pb"><div class="pf" style="width:'+Math.min(100,lit/cap*100)+'%;background:'+(lit>cap?'var(--r)':'var(--g)')+'"></div></div>'+(lit>cap?'<div class="fl-sub neg">Supera la capacidad del camión.</div>':'');
+  h+='<label class="fl-lbl" style="display:block;margin-top:12px">Notas<input class="fl-in" value="'+flEsc(N.notas)+'" onchange="FL.nuevo.notas=this.value"></label>';
+  h+='<div class="fl-acc"><button class="fl-btn" id="flCrear" onclick="flCrear()">Crear viaje</button><button class="chgbtn" onclick="flNuevoReset();flPintar()">Limpiar</button></div></div>';
+  h+='<div class="card"><div class="ct">Cómo sigue</div><ol class="fl-ol"><li>Creás el viaje y se genera un link único.</li><li>Se lo mandás al chofer por WhatsApp (botón verde).</li><li>El chofer abre el link, toca <b>Iniciar viaje</b> y en cada estancia <b>Descargué</b>.</li><li>El recorrido aparece en "Viajes" a medida que el celular tiene señal.</li><li>Al terminar cargás los km que cobra el fletero y ves la diferencia.</li></ol>'
+    +'<div class="fl-sub">La primera vez, el chofer instala la app desde <a href="'+FL.APP+'" target="_blank" rel="noopener">'+FL.APP.replace('https://','')+'</a> (el mismo link lo lleva).</div></div></div>';
+  return h;
+}
+function flRemito(i,val){
+  var p=FL.nuevo.paradas[i];p.remito=val.trim();
+  var r=flBuscarRemito(val);
+  if(r){p.remito=r.remito;p.cliente=r.cliente;p.estancia=r.estancia;p.litros=String(Math.round(r.litros));}
+  else if(val.trim())FL.err='';
+  FL.nuevo.tarifaManual=FL.nuevo.tarifaManual&&!!FL.nuevo.tarifa;
+  flPintar();
+}
+function flCrear(){
+  var N=FL.nuevo;
+  if(!N.fletero){alert('Elegí el fletero.');return;}
+  var ps=N.paradas.filter(function(p){return p.remito||p.estancia;}).map(function(p){
+    return {remito:p.remito,cliente:p.cliente,estancia:p.estancia,litros:+String(p.litros).replace(/\./g,'').replace(',','.')||0};});
+  if(!ps.length){alert('Agregá al menos un remito.');return;}
+  if(!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(N.fecha)){alert('Fecha con formato dd/mm/aaaa.');return;}
+  var tar=+String(N.tarifa).replace(/\./g,'').replace(',','.')||0;
+  if(!tar&&!confirm('El viaje no tiene tarifa. ¿Crear igual?'))return;
+  var b=$$('flCrear');if(b){b.disabled=true;b.textContent='Creando…';}
+  flApi({accion:'crear_viaje',viaje:{fecha:N.fecha,fletero_id:+N.fletero,tarifa:tar,creado_por:N.por,notas:N.notas,paradas:ps}})
+    .then(function(r){FL.creado=r.numero;return flCargar();})
+    .catch(function(e){alert('No se pudo crear el viaje: '+e.message);if(b){b.disabled=false;b.textContent='Crear viaje';}});
+}
+function flVistaCreado(){
+  var v=FL.datos.viajes.filter(function(x){return x.numero===FL.creado;})[0];
+  if(!v)return '<div class="card fl-msg">Viaje creado. Actualizá para verlo.</div>';
+  return '<div class="card fl-ok"><div class="ct">Viaje #'+('000'+v.numero).slice(-4)+' creado</div>'
+    +'<pre class="fl-pre">'+flEsc(flMensaje(v))+'</pre>'
+    +'<div class="fl-acc"><button class="fl-btn" onclick="flWhats('+v.numero+')">Enviar por WhatsApp a '+flEsc(String(v.fletero).split(' ')[0])+'</button>'
+    +'<button class="chgbtn" onclick="flCopiar('+v.numero+')">Copiar mensaje</button>'
+    +'<button class="chgbtn" onclick="flNuevoReset();flPintar()">Crear otro viaje</button>'
+    +'<button class="chgbtn" onclick="FL.creado=null;FL.nuevo=null;FL.vista=\'viajes\';FL.sel='+v.numero+';flVer('+v.numero+');FL.sel='+v.numero+';flPintar()">Ver en Viajes</button></div></div>';
+}
+
+// ── FLETEROS ──
+function flVistaFleteros(){
+  var vs=FL.datos.viajes.filter(function(v){return v.estado!=='anulado';});
+  var h='<div class="card" style="margin-bottom:14px"><div class="ct">Fleteros — tarifa promedio en Gs/km según litros, calculada con sus viajes</div><div class="tw2"><table><thead><tr>'
+    +'<th>Fletero</th><th>Teléfono</th><th>Camión / chapa</th><th class="r">Capacidad</th>'+FL_RANGOS.map(function(r){return '<th class="r">'+r.t+'</th>';}).join('')
+    +'<th class="r">Viajes</th><th class="r">Dif. km prom.</th><th></th></tr></thead><tbody>';
+  if(!FL.datos.fleteros.length)h+='<tr><td colspan="10" style="text-align:center;color:var(--t3);padding:1.5rem">Todavía no hay fleteros. Agregalos abajo.</td></tr>';
+  FL.datos.fleteros.forEach(function(f){
+    var mios=vs.filter(function(v){return v.fletero_id===f.id;});
+    var rangos=FL_RANGOS.map(function(r,i){var x=mios.filter(function(v){return v.tarifa>0&&flRango(v.litros)===i;});
+      return x.length?flN(x.reduce(function(s,v){return s+v.tarifa;},0)/x.length):'<span style="color:var(--t3)">—</span>';});
+    var difs=mios.map(function(v){var k=flKmViaje(v)||flUltimoKm(v);return v.estado==='finalizado'&&k&&v.km_cobrados!==''?(v.km_cobrados-k)/k*100:null;}).filter(function(x){return x!=null;});
+    var dp=difs.length?difs.reduce(function(s,x){return s+x;},0)/difs.length:null;
+    h+='<tr'+(f.activo==='no'?' style="opacity:.5"':'')+'><td>'+flEsc(f.nombre)+'</td><td>'+flEsc(f.telefono)+'</td><td>'+flEsc([f.camion,f.chapa].filter(Boolean).join(' · '))+'</td>'
+      +'<td class="r">'+(f.capacidad?flN(f.capacidad)+' L':'—')+'</td>'+rangos.map(function(x){return '<td class="r">'+x+'</td>';}).join('')
+      +'<td class="r">'+mios.length+'</td><td class="r '+(dp!=null&&dp>5?'amb':'')+'">'+(dp==null?'—':(dp>0?'+':'')+fd(dp)+'%')+'</td>'
+      +'<td><button class="chgbtn" onclick="FL.editFl='+f.id+';flPintar()">Editar</button></td></tr>';
+  });
+  h+='</tbody></table></div><div class="fl-sub" style="margin-top:8px">Cada viaje nuevo actualiza el promedio de ese fletero en su rango de litros. "—" = todavía no hizo viajes de ese tamaño.</div></div>';
+  var f=FL.editFl?FL.datos.fleteros.filter(function(x){return x.id===FL.editFl;})[0]:null;f=f||{};
+  h+='<div class="card"><div class="ct">'+(f.id?'Editar fletero':'Agregar fletero')+'</div><div class="fl-row2">'
+    +'<label>Nombre<input class="fl-in" id="flfN" value="'+flEsc(f.nombre)+'"></label><label>Teléfono (WhatsApp)<input class="fl-in" id="flfT" value="'+flEsc(f.telefono)+'" placeholder="0981 123456"></label></div>'
+    +'<div class="fl-row2"><label>Camión<input class="fl-in" id="flfC" value="'+flEsc(f.camion)+'"></label><label>Chapa<input class="fl-in" id="flfP" value="'+flEsc(f.chapa)+'"></label></div>'
+    +'<div class="fl-row2"><label>Capacidad (litros)<input class="fl-in" id="flfK" inputmode="numeric" value="'+(f.capacidad||'')+'"></label><label>Notas<input class="fl-in" id="flfO" value="'+flEsc(f.notas)+'"></label></div>'
+    +(f.id?'<label class="fl-chk"><input type="checkbox" id="flfA"'+(f.activo==='no'?'':' checked')+'> Activo (aparece al crear viajes)</label>':'')
+    +'<div class="fl-acc"><button class="fl-btn" onclick="flGuardarFl()">'+(f.id?'Guardar cambios':'Agregar fletero')+'</button>'+(f.id?'<button class="chgbtn" onclick="FL.editFl=null;flPintar()">Cancelar</button>':'')+'</div></div>';
+  return h;
+}
+function flGuardarFl(){
+  var o={id:FL.editFl||0,nombre:$$('flfN').value,telefono:$$('flfT').value,camion:$$('flfC').value,chapa:$$('flfP').value,
+    capacidad:$$('flfK').value.replace(/\./g,''),notas:$$('flfO').value,activo:$$('flfA')?$$('flfA').checked:true};
+  if(!o.nombre.trim()){alert('Falta el nombre.');return;}
+  flApi({accion:'guardar_fletero',fletero:o}).then(function(){FL.editFl=null;return flCargar();}).catch(function(e){alert('No se pudo guardar: '+e.message);});
 }
 
 // ── TAB: SALDOS CAMPANA ANTERIOR (AA) ─────────────────────────

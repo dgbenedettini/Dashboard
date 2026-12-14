@@ -315,6 +315,7 @@ def main():
         # Llave del Apps Script de descartes (pestaña Demanda). Viaja cifrada con el resto.
         # Si falta el secreto, la pestaña funciona igual y guarda los descartes en cada dispositivo.
         "demanda_token": os.environ.get("DEMANDA_TOKEN", "").strip(),
+        "fletes_token": os.environ.get("FLETES_TOKEN", "").strip(),
     }
     for camp, ids in ARCHIVOS.items():
         try:
