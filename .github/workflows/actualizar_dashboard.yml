@@ -26,17 +26,16 @@ jobs:
 
       # ── GATE: decide si corresponde actualizar esta franja ──
       # Franjas (hora Paraguay, UTC-3). Ventana amplia para absorber retrasos:
-      #   Manana:   07:00 a 11:59  (objetivo 7:00; ventana amplia por retrasos)
-      #   Mediodia: 12:00 a 14:59  (objetivo 12:00)
-      #   Tarde:    18:00 a 20:59  (objetivo 18:00)
+      #   08:00-10:59 · 11:00-14:59 · 15:00-16:59 · 17:00-19:59 · 20:00-21:59
+      #   (objetivo 8, 11, 15, 17 y 20 h; ventana amplia por retrasos)
       # Si el disparo es manual (workflow_dispatch), siempre actualiza.
       - name: Decidir si corresponde actualizar
         id: gate
         run: |
           set -e
           # Hora actual en Paraguay
-          HORA_PY=$(TZ="America/Asuncion" date '+%H')
-          FECHA_PY=$(TZ="America/Asuncion" date '+%Y-%m-%d')
+          HORA_PY=$((10#$(TZ='<-03>3' date '+%H')))     # Paraguay fijo GMT-3
+          FECHA_PY=$(TZ='<-03>3' date '+%Y-%m-%d')
           echo "Hora Paraguay: ${HORA_PY}h del ${FECHA_PY}"
 
           # Disparo manual: actualizar siempre
@@ -48,9 +47,11 @@ jobs:
 
           # Determinar franja actual segun la hora PY
           FRANJA=""
-          if [ "$HORA_PY" -ge 7 ]  && [ "$HORA_PY" -le 11 ]; then FRANJA="manana"; fi
-          if [ "$HORA_PY" -ge 12 ] && [ "$HORA_PY" -le 14 ]; then FRANJA="mediodia"; fi
-          if [ "$HORA_PY" -ge 18 ] && [ "$HORA_PY" -le 20 ]; then FRANJA="tarde"; fi
+          if [ "$HORA_PY" -ge 8 ]  && [ "$HORA_PY" -le 10 ]; then FRANJA="08h"; fi
+          if [ "$HORA_PY" -ge 11 ] && [ "$HORA_PY" -le 14 ]; then FRANJA="11h"; fi
+          if [ "$HORA_PY" -ge 15 ] && [ "$HORA_PY" -le 16 ]; then FRANJA="15h"; fi
+          if [ "$HORA_PY" -ge 17 ] && [ "$HORA_PY" -le 19 ]; then FRANJA="17h"; fi
+          if [ "$HORA_PY" -ge 20 ] && [ "$HORA_PY" -le 21 ]; then FRANJA="20h"; fi
 
           if [ -z "$FRANJA" ]; then
             echo "Fuera de franja horaria -> no actualizar."
@@ -64,17 +65,20 @@ jobs:
           YA_HECHO="no"
           # Rango de horas PY de cada franja
           case "$FRANJA" in
-            manana)   H1=7;  H2=11 ;;
-            mediodia) H1=12; H2=14 ;;
-            tarde)    H1=18; H2=20 ;;
+            08h) H1=8;  H2=10 ;;
+            11h) H1=11; H2=14 ;;
+            15h) H1=15; H2=16 ;;
+            17h) H1=17; H2=19 ;;
+            20h) H1=20; H2=21 ;;
           esac
           # Recorrer commits de las ultimas 24h del bot
           while read -r chash cdate; do
             [ -z "$chash" ] && continue
             # cdate viene en ISO con zona; convertir a hora PY
-            CPY=$(TZ="America/Asuncion" date -d "$cdate" '+%Y-%m-%d %H' 2>/dev/null) || continue
+            CPY=$(TZ='<-03>3' date -d "$cdate" '+%Y-%m-%d %H' 2>/dev/null) || continue
             CFECHA=$(echo "$CPY" | cut -d' ' -f1)
             CHORA=$(echo "$CPY" | cut -d' ' -f2)
+            CHORA=$((10#$CHORA))
             if [ "$CFECHA" = "$FECHA_PY" ] && [ "$CHORA" -ge "$H1" ] && [ "$CHORA" -le "$H2" ]; then
               YA_HECHO="si"
               echo "Ya hubo actualizacion hoy en la franja $FRANJA (commit $chash a las ${CHORA}h PY)."
