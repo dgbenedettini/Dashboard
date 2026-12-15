@@ -1894,7 +1894,9 @@ function flCargar(){
   return flApi({accion:'listar'}).then(function(r){
     // Coordenadas que la planilla (en español) guardó sin el punto decimal: -22372349 -> -22.372349
     var fix=function(x,max){if(x===''||x==null||isNaN(+x))return x;x=+x;while(Math.abs(x)>max)x/=10;return x;};
-    (r.viajes||[]).forEach(function(v){(v.eventos||[]).forEach(function(e){e.lat=fix(e.lat,90);e.lon=fix(e.lon,180);});});
+    // Km que la planilla convirtio en fecha u otro numero imposible: se ignoran (se calculan del recorrido)
+    var km=function(x){return (x===''||x==null||isNaN(+x)||+x<0||+x>5000)?'':+x;};
+    (r.viajes||[]).forEach(function(v){v.km_app=km(v.km_app);(v.eventos||[]).forEach(function(e){e.lat=fix(e.lat,90);e.lon=fix(e.lon,180);e.km=km(e.km);});});
     FL.datos={fleteros:r.fleteros||[],viajes:(r.viajes||[]).sort(function(a,b){return b.numero-a.numero;})};
     FL.cargando=false;flPintar();
   }).catch(function(e){FL.cargando=false;FL.err='No se pudo conectar con el servidor de fletes ('+e.message+').';flPintar();});
