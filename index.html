@@ -1825,7 +1825,12 @@ function flN(v){return Math.round(v||0).toLocaleString('es-PY');}
 function flKm(v){return (v==null||v==='')?'—':Math.round(v).toLocaleString('es-PY');}
 function flHora(t){if(!t)return '';var d=new Date(t*1000);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
 function flDia(t){if(!t)return '';var d=new Date(t*1000);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2);}
-function flFecha(s){var m=String(s||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]):null;}
+// Fecha del viaje: "dd/mm/aaaa" o, si la planilla la convirtio en fecha, el texto de fecha de Google
+function flFecha(s){
+  var m=String(s||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return new Date(+m[3],+m[2]-1,+m[1]);
+  var d=new Date(String(s||''));return isNaN(d.getTime())?null:new Date(d.getFullYear(),d.getMonth(),d.getDate());
+}
+function flFechaTxt(s){var d=flFecha(s);return d?('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear():String(s||'');}
 function flHoy(){var d=new Date();return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();}
 function flRango(l){for(var i=0;i<FL_RANGOS.length;i++)if((l||0)<=FL_RANGOS[i].h)return i;return FL_RANGOS.length-1;}
 
@@ -1859,7 +1864,7 @@ function flEstado(v){
     return f&&f<hoy?{c:'br',t:'No inició el viaje'}:{c:'bb',t:'Pendiente de salir'};
   }
   if(v.estado==='en_curso'){
-    var u=v.ult_contacto?new Date(String(v.ult_contacto).replace(' ','T')):null;
+    var u=null;if(v.ult_contacto){u=new Date(String(v.ult_contacto).replace(/^(\d{4}-\d\d-\d\d) /,'$1T'));if(isNaN(u.getTime()))u=null;}
     var min=u?Math.round((Date.now()-u.getTime())/60000):null;
     return {c:'bb',t:'En curso'+(min!=null&&min>30?' · sin señal desde '+('0'+u.getHours()).slice(-2)+':'+('0'+u.getMinutes()).slice(-2):'')};
   }
@@ -1914,7 +1919,7 @@ function flVistaViajes(){
   var vs=FL.datos.viajes;
   var meses={};vs.forEach(function(v){var f=flFecha(v.fecha);if(f)meses[f.getFullYear()*100+f.getMonth()]=1;});
   var lm=Object.keys(meses).map(Number).sort(function(a,b){return b-a;});
-  if(FL.mes==null)FL.mes=lm.length?lm[0]:(new Date().getFullYear()*100+new Date().getMonth());
+  if(FL.mes==null||(FL.mes!==-1&&lm.indexOf(FL.mes)<0))FL.mes=lm.length?lm[0]:-1;
   var mn=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
   var delMes=vs.filter(function(v){var f=flFecha(v.fecha);return FL.mes===-1||(f&&f.getFullYear()*100+f.getMonth()===FL.mes);});
   var act=delMes.filter(function(v){return v.estado!=='anulado';});
@@ -1947,7 +1952,7 @@ function flVistaViajes(){
     var cob=v.km_cobrados!==''&&v.km_cobrados!=null;
     var difCl=cob&&k&&Math.abs(v.km_cobrados-k)/k>0.05?' amb':'';
     h+='<tr class="fl-row'+(FL.sel===v.numero?' fl-sel':'')+'" onclick="flVer('+v.numero+')">'
-      +'<td>#'+('000'+v.numero).slice(-4)+'</td><td>'+flEsc(String(v.fecha).slice(0,5))+'</td><td>'+flEsc(v.fletero)+'</td><td>'+dest+'</td>'
+      +'<td>#'+('000'+v.numero).slice(-4)+'</td><td>'+flEsc(flFechaTxt(v.fecha).slice(0,5))+'</td><td>'+flEsc(v.fletero)+'</td><td>'+dest+'</td>'
       +'<td class="r">'+flN(flLitros(v))+'</td><td class="r">'+flKm(k)+'</td><td class="r'+difCl+'">'+(cob?flKm(v.km_cobrados):'—')+'</td>'
       +'<td class="r">'+(k&&v.estado==='finalizado'?flGs(k*(v.tarifa||0)):'—')+'</td><td><span class="badge '+e.c+'">'+flEsc(e.t)+'</span></td></tr>';
   });
@@ -1983,7 +1988,7 @@ function flDetalle(v){
   var ps=FL.puntos[v.numero];
   var ini=flEventos(v,'inicio')[0],fin=flEventos(v,'fin')[0]||flEventos(v,'fin_auto')[0];
   var desc={};flEventos(v,'descarga').forEach(function(e){desc[e.parada]=e;});
-  var h='<div class="g2 fl-det"><div class="card"><div class="ct">Viaje #'+('000'+v.numero).slice(-4)+' · '+flEsc(v.fletero)+' · '+flEsc(v.fecha)
+  var h='<div class="g2 fl-det"><div class="card"><div class="ct">Viaje #'+('000'+v.numero).slice(-4)+' · '+flEsc(v.fletero)+' · '+flEsc(flFechaTxt(v.fecha))
     +(ini?' · '+flHora(ini.t)+(fin?' → '+flHora(fin.t)+(flDia(fin.t)!==flDia(ini.t)?' ('+flDia(fin.t)+')':''):''):'')+'</div>';
   if(!ps)h+='<div class="fl-mapa fl-msg">Cargando recorrido…</div>';
   else if(ps.length<2)h+='<div class="fl-mapa fl-msg">'+(v.estado==='pendiente'?'El chofer todavía no inició el viaje.':'Todavía no llegaron puntos del recorrido (se suben cuando el celular tiene señal).')+'</div>';
@@ -2077,7 +2082,7 @@ function flTel(t){var d=String(t||'').replace(/\D/g,'');if(!d)return '';if(d.ind
 function flMensaje(v){
   var est=(v.paradas||[]).map(function(p){return p.estancia||p.remito;}).join(', ');
   var cli={};(v.paradas||[]).forEach(function(p){if(p.cliente)cli[p.cliente]=1;});
-  return 'Hola '+String(v.fletero).split(' ')[0]+', viaje #'+('000'+v.numero).slice(-4)+' de Latitud Sur — '+v.fecha+'.\n'
+  return 'Hola '+String(v.fletero).split(' ')[0]+', viaje #'+('000'+v.numero).slice(-4)+' de Latitud Sur — '+flFechaTxt(v.fecha)+'.\n'
     +'Paradas: '+est+(Object.keys(cli).length?' ('+Object.keys(cli).join(', ')+')':'')+'.\n\n'
     +'Antes de salir tocá este link para abrir el viaje en la app:\n'+flLink(v)
     +'\n\n¿No tenés la app? Instalala acá: '+FL.APP;
