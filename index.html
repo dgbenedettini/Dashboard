@@ -154,6 +154,7 @@ body.priv-on .priv{display:none !important;}
 .fl-pre{white-space:pre-wrap;background:var(--s2);border-radius:10px;padding:12px;font-family:inherit;font-size:14px;}
 .fl-chk{font-size:13px;color:var(--t2);display:flex;gap:6px;align-items:center;}
 .fl-aviso{margin-top:10px;padding:10px 12px;border:1px solid var(--a);background:var(--al);border-radius:10px;font-size:13.5px;line-height:1.5;}
+.fl-desv{border-color:var(--r);background:var(--rl);}
 .fl-nf{border-color:var(--a) !important;}
 .fl-pin{background:var(--b,#4a90e2);border:2px solid #fff;border-radius:50%;color:#fff;font:700 12px sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.5);}
 @media(max-width:768px){#t-fle .cg4{grid-template-columns:repeat(2,1fr);}.fl-row2{grid-template-columns:1fr;}.fl-mapa{height:320px;}.fl-pill.fl-act{margin-left:0;}}
@@ -1822,6 +1823,7 @@ function flApi(body){
 function flEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function flGs(v){return 'Gs '+Math.round(v||0).toLocaleString('es-PY');}
 function flN(v){return Math.round(v||0).toLocaleString('es-PY');}
+function flKm1(v){return (v==null||v==='')?'—':(+v).toLocaleString('es-PY',{minimumFractionDigits:1,maximumFractionDigits:1});}
 function flKm(v){return (v==null||v==='')?'—':Math.round(v).toLocaleString('es-PY');}
 function flHora(t){if(!t)return '';var d=new Date(t*1000);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
 function flDia(t){if(!t)return '';var d=new Date(t*1000);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2);}
@@ -1842,6 +1844,9 @@ function flKmPuntos(ps){var k=0;for(var i=1;i<ps.length;i++)k+=flDist(ps[i-1],ps
 
 // Km del viaje: con el recorrido descargado, el calculado; si no, el que informo el celular
 function flKmViaje(v){var p=FL.puntos[v.numero];if(p&&p.length>1)return flKmPuntos(p);return v.km_app===''?null:v.km_app;}
+// Desvios descontados (se restan de los km GPS para pagar)
+function flKmDesc(v){return (v.descuentos||[]).reduce(function(s,d){return s+(+d.km_desc||0);},0);}
+function flKmPagar(v,k){if(k==null)k=flKmViaje(v)||flUltimoKm(v);return k?Math.max(0,k-flKmDesc(v)):k;}
 function flEventos(v,tipo){return (v.eventos||[]).filter(function(e){return e.tipo===tipo;});}
 function flUltimoKm(v){var k=v.km_app;(v.eventos||[]).forEach(function(e){if(e.km!==''&&(k===''||e.km>k))k=e.km;});return k===''?null:k;}
 
@@ -1935,7 +1940,7 @@ function flVistaViajes(){
     var k=flKmViaje(v)||flUltimoKm(v);
     if(v.estado==='en_curso')curso++;
     if(v.estado==='pendiente')sinDatos++;
-    if(k&&v.estado==='finalizado'){km+=k;pagar+=k*(v.tarifa||0);
+    if(k&&v.estado==='finalizado'){km+=k;pagar+=flKmPagar(v,k)*(v.tarifa||0);
       if(v.km_cobrados!==''&&v.km_cobrados!=null){dif+=v.km_cobrados-k;if(Math.abs(v.km_cobrados-k)/k>0.05)ndif++;}}
   });
   var sel='<select class="fl-in fl-mes" onchange="FL.mes=+this.value;FL.sel=null;flPintar()">'
@@ -1944,7 +1949,7 @@ function flVistaViajes(){
   var h='<div class="fl-mesbar">Período: '+sel+(nAnul?'<label class="fl-chk" style="margin-left:12px"><input type="checkbox"'+(FL.verAnulados?' checked':'')+' onchange="FL.verAnulados=this.checked;flPintar()"> Ver anulados ('+nAnul+')</label>':'')+'</div><div class="cg4">'
     +'<div class="cc"><div class="ccl">Viajes</div><div class="ccv">'+act.length+'</div><div class="ccp">'+curso+' en curso · '+sinDatos+' sin salir</div></div>'
     +'<div class="cc"><div class="ccl">Km GPS</div><div class="ccv">'+flN(km)+'</div><div class="ccp">viajes finalizados, ida + vuelta</div></div>'
-    +'<div class="cc"><div class="ccl">A pagar fletes</div><div class="ccv">'+flGs(pagar)+'</div><div class="ccp">km GPS × tarifa</div></div>'
+    +'<div class="cc"><div class="ccl">A pagar fletes</div><div class="ccv">'+flGs(pagar)+'</div><div class="ccp">(km GPS − desvíos) × tarifa</div></div>'
     +'<div class="cc"><div class="ccl">Dif. km cobrados</div><div class="ccv '+(dif>0?'amb':'')+'">'+(dif>0?'+':'')+flN(dif)+' km</div><div class="ccp">'+ndif+' viaje'+(ndif===1?'':'s')+' con diferencia &gt; 5%</div></div>'
     +'</div>';
   h+='<div class="card" style="margin-bottom:14px"><div class="ct">Viajes — clic en un viaje para ver el recorrido</div><div class="tw2"><table><thead><tr>'
@@ -1959,7 +1964,7 @@ function flVistaViajes(){
     h+='<tr class="fl-row'+(FL.sel===v.numero?' fl-sel':'')+'" onclick="flVer('+v.numero+')">'
       +'<td>#'+('000'+v.numero).slice(-4)+'</td><td>'+flEsc(flFechaTxt(v.fecha).slice(0,5))+'</td><td>'+flEsc(v.fletero)+'</td><td>'+dest+'</td>'
       +'<td class="r">'+flN(flLitros(v))+'</td><td class="r">'+flKm(k)+'</td><td class="r'+difCl+'">'+(cob?flKm(v.km_cobrados):'—')+'</td>'
-      +'<td class="r">'+(k&&v.estado==='finalizado'?flGs(k*(v.tarifa||0)):'—')+'</td><td><span class="badge '+e.c+'">'+flEsc(e.t)+'</span></td></tr>';
+      +'<td class="r">'+(k&&v.estado==='finalizado'?flGs(flKmPagar(v,k)*(v.tarifa||0)):'—')+'</td><td><span class="badge '+e.c+'">'+flEsc(e.t)+'</span></td></tr>';
   });
   h+='</tbody></table></div></div>';
   if(FL.sel)h+=flDetalle(FL.datos.viajes.filter(function(v){return v.numero===FL.sel;})[0]);
@@ -1997,7 +2002,7 @@ function flDetalle(v){
     +(ini?' · '+flHora(ini.t)+(fin?' → '+flHora(fin.t)+(flDia(fin.t)!==flDia(ini.t)?' ('+flDia(fin.t)+')':''):''):'')+'</div>';
   if(!ps)h+='<div class="fl-mapa fl-msg">Cargando recorrido…</div>';
   else if(ps.length<2)h+='<div class="fl-mapa fl-msg">'+(v.estado==='pendiente'?'El chofer todavía no inició el viaje.':'Todavía no llegaron puntos del recorrido (se suben cuando el celular tiene señal).')+'</div>';
-  else h+='<div class="fl-mapa" id="flMapa"></div><div class="fl-ley"><span><i style="background:#4a90e2"></i>Ida</span><span><i style="background:#e0982f"></i>Entre paradas</span><span><i style="background:#2fa06f"></i>Vuelta</span><span>'+flN(ps.length)+' puntos GPS</span></div>';
+  else h+='<div class="fl-mapa" id="flMapa"></div><div class="fl-ley"><span><i style="background:#4a90e2"></i>Ida</span><span><i style="background:#e0982f"></i>Entre paradas</span><span><i style="background:#2fa06f"></i>Vuelta</span><span><i style="background:#e05656"></i>Desvío descontado</span><span>'+flN(ps.length)+' puntos GPS</span></div>'+flPanelDesvio(v);
   h+='<div class="fl-acc">';
   if(v.estado!=='anulado')h+='<button class="chgbtn" onclick="flWhats('+v.numero+')">Enviar link al chofer (WhatsApp)</button><button class="chgbtn" onclick="flCopiar('+v.numero+')">Copiar link</button>';
   if(v.estado!=='anulado')h+='<button class="chgbtn neg" onclick="flAnular('+v.numero+')">Anular viaje</button>';
@@ -2014,13 +2019,18 @@ function flDetalle(v){
   // Liquidacion
   var k=flKmViaje(v)||flUltimoKm(v);
   h+='<div class="card"><div class="ct">Liquidación del flete</div><div class="fl-liq">';
-  if(ps&&ps.length>1)flTramos(v).forEach(function(t){h+='<span class="t">'+flEsc(t.de)+' → '+flEsc(t.a)+'</span><span class="r">'+flKm(t.km)+' km</span>';});
-  h+='<span class="t"><b>Km GPS (ida + vuelta)</b></span><span class="r"><b>'+flKm(k)+' km</b></span>';
+  if(ps&&ps.length>1)flTramos(v).forEach(function(t){h+='<span class="t">'+flEsc(t.de)+' → '+flEsc(t.a)+'</span><span class="r">'+flKm1(t.km)+' km</span>';});
+  h+='<span class="t"><b>Km GPS (ida + vuelta)</b></span><span class="r"><b>'+flKm1(k)+' km</b></span>';
+  var dsc=v.descuentos||[],kp=flKmPagar(v,k);
+  dsc.forEach(function(d,i){
+    h+='<span class="t neg">− Desvío '+(i+1)+(d.motivo?': '+flEsc(d.motivo):'')+' <button class="fl-x" title="Quitar este descuento" onclick="flBorrarDesvio('+v.numero+','+d.id+')">✕</button></span><span class="r neg">−'+flKm1(d.km_desc)+' km</span>';
+  });
+  if(dsc.length)h+='<span class="t"><b>Km a pagar</b></span><span class="r"><b>'+flKm1(kp)+' km</b></span>';
   h+='<span class="t">Km cobrados por el fletero</span><span class="r"><input class="fl-in fl-num" id="flKmC" inputmode="numeric" value="'+(v.km_cobrados===''?'':v.km_cobrados)+'"></span>';
   var cob=v.km_cobrados!==''&&v.km_cobrados!=null;
-  if(cob&&k){var df=v.km_cobrados-k;h+='<span class="t">Diferencia</span><span class="r '+(Math.abs(df)/k>0.05?'amb':'')+'">'+(df>0?'+':'')+flN(df)+' km ('+fd(df/k*100)+'%)</span>';}
+  if(cob&&kp){var df=v.km_cobrados-kp;h+='<span class="t">Diferencia'+(dsc.length?' (contra km a pagar)':'')+'</span><span class="r '+(Math.abs(df)/kp>0.05?'amb':'')+'">'+(df>0?'+':'')+flN(df)+' km ('+fd(df/kp*100)+'%)</span>';}
   h+='<span class="t">Tarifa acordada <span class="fl-tag">'+flN(flLitros(v))+' L</span></span><span class="r"><input class="fl-in fl-num" id="flTar" inputmode="numeric" value="'+(v.tarifa||'')+'"> Gs/km</span>';
-  if(k)h+='<span class="t fl-tot">A pagar (km GPS)</span><span class="r fl-tot">'+flGs(k*(v.tarifa||0))+'</span>';
+  if(k)h+='<span class="t fl-tot">A pagar ('+(dsc.length?'km a pagar':'km GPS')+')</span><span class="r fl-tot">'+flGs(kp*(v.tarifa||0))+'</span>';
   if(cob&&k)h+='<span class="t fl-sm">Si se pagara lo cobrado</span><span class="r fl-sm">'+flGs(v.km_cobrados*(v.tarifa||0))+'</span>';
   h+='</div><div class="fl-acc"><button class="chgbtn" onclick="flGuardarLiq('+v.numero+')">Guardar km cobrados y tarifa</button></div></div>';
   h+='</div></div>';
@@ -2052,13 +2062,89 @@ function flDibujarMapa(){
       L.marker([e.lat,e.lon],{icon:L.divIcon({className:'fl-pin',html:'<span>'+e.parada+'</span>',iconSize:[24,24]})})
         .addTo(m).bindTooltip(flEsc(nombres[e.parada]||'')+' · descargó '+flHora(e.t));
     });
-    if(todo.length)m.fitBounds(todo,{padding:[20,20]});
-    // Al tocar el mapa muestra la hora del punto mas cercano
+    // Desvios ya descontados (rojo)
+    (v.descuentos||[]).forEach(function(d,i){
+      var ll=ps.filter(function(p){return p[0]>=d.desde&&p[0]<=d.hasta;}).map(function(p){return [p[2],p[3]];});
+      if(ll.length>1)L.polyline(ll,{color:'#e05656',weight:7,opacity:.85}).addTo(m).bindTooltip('Desvío '+(i+1)+': −'+flKm1(d.km_desc)+' km'+(d.motivo?' · '+flEsc(d.motivo):''));
+    });
+    // Desvio que se esta marcando
+    var M=FL.marca&&FL.marca.n===v.numero?FL.marca:null;
+    if(M){
+      if(M.a!=null)L.circleMarker([ps[M.a][2],ps[M.a][3]],{radius:8,color:'#fff',fillColor:'#e05656',fillOpacity:1,weight:2}).addTo(m).bindTooltip('Inicio del desvío');
+      if(M.b!=null){
+        L.polyline(ps.slice(M.a,M.b+1).map(function(p){return [p[2],p[3]];}),{color:'#ff3b3b',weight:7,opacity:.9,dashArray:'8 6'}).addTo(m);
+        L.circleMarker([ps[M.b][2],ps[M.b][3]],{radius:8,color:'#fff',fillColor:'#e05656',fillOpacity:1,weight:2}).addTo(m).bindTooltip('Fin del desvío');
+      }
+    }
+    if(FL._mv&&FL._mv.n===v.numero)m.setView(FL._mv.c,FL._mv.z);
+    else if(todo.length)m.fitBounds(todo,{padding:[20,20]});
+    m.on('moveend',function(){FL._mv={n:v.numero,c:m.getCenter(),z:m.getZoom()};});
+    m.getContainer().style.cursor=M&&M.b==null?'crosshair':'';
     m.on('click',function(ev){
-      var best=null,bd=1e9;ps.forEach(function(p){var d=Math.abs(p[2]-ev.latlng.lat)+Math.abs(p[3]-ev.latlng.lng);if(d<bd){bd=d;best=p;}});
-      if(best)L.popup().setLatLng([best[2],best[3]]).setContent(flDia(best[1])+' '+flHora(best[1])+' · '+best[5]+' km/h').openOn(m);
+      var bi=0,bd=1e9;ps.forEach(function(p,i){var d=Math.abs(p[2]-ev.latlng.lat)+Math.abs(p[3]-ev.latlng.lng);if(d<bd){bd=d;bi=i;}});
+      var best=ps[bi];
+      if(M&&M.b==null){flClickDesvio(v,bi);return;}
+      // Fuera del modo desvio: muestra la hora del punto mas cercano
+      L.popup().setLatLng([best[2],best[3]]).setContent(flDia(best[1])+' '+flHora(best[1])+' · '+best[5]+' km/h').openOn(m);
     });
   });
+}
+// ── Desvios: marcar tramo con dos clics, calcular km y descontar ──
+function flPanelDesvio(v){
+  if(v.estado==='anulado')return '';
+  var M=FL.marca&&FL.marca.n===v.numero?FL.marca:null;
+  if(!M)return '<div class="fl-acc"><button class="chgbtn" onclick="flMarcar('+v.numero+')">✂ Marcar desvío a descontar</button></div>';
+  var h='<div class="fl-aviso fl-desv">';
+  if(M.a==null)h+='<b>Paso 1:</b> hacé clic en el mapa donde <b>empieza</b> el desvío (sobre el recorrido).';
+  else if(M.b==null)h+='<b>Paso 2:</b> hacé clic donde el camión <b>vuelve</b> al camino que tenía que hacer.';
+  else{
+    h+='<div class="fl-liq" style="max-width:460px">'
+      +'<span class="t">Km recorridos en el tramo (GPS)</span><span class="r">'+flKm1(M.kmTramo)+' km</span>'
+      +'<span class="t">Km por el camino directo</span><span class="r">'+(M.kmDir==null?(M.buscando?'calculando…':'—'):flKm1(M.kmDir)+' km')+'</span>'
+      +'<span class="t"><b>Km a descontar</b></span><span class="r"><input class="fl-in fl-num" id="flDesKm" inputmode="decimal" value="'+(M.desc==null?'':flKm1(M.desc))+'"></span>'
+      +'</div>'
+      +(M.errDir?'<div class="fl-sub">'+flEsc(M.errDir)+' Cargá los km a descontar a mano.</div>':'')
+      +'<label class="fl-lbl" style="display:block;margin-top:8px">Motivo<input class="fl-in" id="flDesMot" placeholder="Ej: vuelta por el pueblo sin motivo" value="'+flEsc(M.motivo||'')+'"></label>';
+  }
+  h+='<div class="fl-acc">'+(M.b!=null?'<button class="fl-btn" onclick="flGuardarDesvio()">Descontar</button>':'')
+    +(M.a!=null?'<button class="chgbtn" onclick="FL.marca={n:'+v.numero+'};flPintar()">Volver a marcar</button>':'')
+    +'<button class="chgbtn" onclick="FL.marca=null;flPintar()">Cancelar</button></div>';
+  return h+'</div>';
+}
+function flMarcar(n){FL.marca={n:n};flPintar();}
+function flClickDesvio(v,i){
+  var M=FL.marca;if(!M)return;
+  if(M.a==null){M.a=i;flPintar();return;}
+  if(i===M.a)return;
+  var a=Math.min(M.a,i),b=Math.max(M.a,i),ps=FL.puntos[v.numero];
+  M.a=a;M.b=b;M.kmTramo=flKmPuntos(ps.slice(a,b+1));M.kmDir=null;M.desc=null;M.errDir='';M.buscando=true;
+  flPintar();
+  var A=ps[a],B=ps[b];
+  fetch('https://router.project-osrm.org/route/v1/driving/'+A[3]+','+A[2]+';'+B[3]+','+B[2]+'?overview=false')
+    .then(function(r){return r.json();})
+    .then(function(j){
+      if(FL.marca!==M)return;
+      M.buscando=false;
+      if(j&&j.routes&&j.routes[0]){M.kmDir=j.routes[0].distance/1000;M.desc=Math.max(0,Math.round((M.kmTramo-M.kmDir)*10)/10);}
+      else M.errDir='No se pudo calcular el camino directo.';
+      flPintar();
+    }).catch(function(){if(FL.marca!==M)return;M.buscando=false;M.errDir='No se pudo calcular el camino directo (sin conexión con el servicio de rutas).';flPintar();});
+}
+function flGuardarDesvio(){
+  var M=FL.marca;if(!M||M.b==null)return;
+  var km=+String($$('flDesKm').value).replace(/\./g,'').replace(',','.');
+  M.motivo=$$('flDesMot').value;
+  if(!(km>0)){alert('Poné los km a descontar (mayor a cero).');return;}
+  if(km>M.kmTramo+0.05&&!confirm('Vas a descontar más km que los del tramo marcado. ¿Seguir?'))return;
+  var ps=FL.puntos[M.n];
+  flApi({accion:'guardar_descuento',descuento:{numero:M.n,desde:ps[M.a][0],hasta:ps[M.b][0],km_tramo:Math.round(M.kmTramo*100)/100,
+    km_directo:M.kmDir==null?'':Math.round(M.kmDir*100)/100,km_desc:km,motivo:M.motivo}})
+    .then(function(){FL.marca=null;return flCargar();})
+    .catch(function(e){alert('No se pudo guardar: '+e.message);});
+}
+function flBorrarDesvio(n,id){
+  if(!confirm('¿Quitar este descuento? Los km vuelven a sumarse al viaje.'))return;
+  flApi({accion:'borrar_descuento',numero:n,id:id}).then(function(){return flCargar();}).catch(function(e){alert('No se pudo quitar: '+e.message);});
 }
 function flLeaflet(cb){
   if(window.L&&window.L.map)return cb();
