@@ -117,9 +117,78 @@ def cifrar_datos(app_data):
     return {'v': 1, 'iv': _b64.b64encode(iv).decode(), 'ct': _b64.b64encode(ct).decode()}
 
 
+# ─── Usuarios (version 2 del cifrado) ───────────────────────────────
+# Cada usuario tiene su clave en un secreto (CLAVE_DIEGO, CLAVE_ALEXIS, ...).
+# Los datos van en "paquetes" cifrados con llaves al azar; la clave de cada
+# usuario solo abre la llave de SU paquete y su lista de pestañas.
+#   - paquete "completo": todos los datos (Diego, Alexis)
+#   - paquete "fletes": solo remitos/estancias de ENTREGAS y la llave de Fletes (Juan)
+# Si no hay ningun secreto de usuario, se sigue con la clave unica (CLAVE_DATOS).
+USUARIOS = {
+    'diego':  {'nombre': 'Diego',  'paquete': 'completo', 'pestanas': 'todo',  'publico': True},
+    'alexis': {'nombre': 'Alexis', 'paquete': 'completo', 'publico': True,
+               'pestanas': ['cli', 'cob', 'pro', 'prov', 'stk', 'dem', 'fle', 'saldoAA', 'cot']},
+    'juan':   {'nombre': 'Juan',   'paquete': 'fletes',   'publico': False, 'pestanas': ['fle', 'cot']},
+}
+_SAL_USUARIO = 'latitudsur-usuario-v2:'
+
+
+def _clave_env(nombre):
+    return _ud.normalize('NFC', os.environ.get(nombre, '')).strip()
+
+
+def paquete_fletes(app_data):
+    """Lo minimo para la pestaña Fletes: ENTREGAS (remito, cliente, estancia, producto, litros, fecha)."""
+    return {
+        'campanas': {c: {'entregas': (d or {}).get('entregas', [])} for c, d in (app_data.get('campanas') or {}).items()},
+        'fletes_token': app_data.get('fletes_token', ''),
+        'generado': app_data.get('generado', ''),
+    }
+
+
+def cifrar_usuarios(app_data):
+    """Formato 2: {v:2, u:{huella_usuario:{iv,ct}}, p:{paquete:{iv,ct}}}. None si no hay usuarios configurados."""
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    claves = {u: _clave_env('CLAVE_' + u.upper()) for u in USUARIOS}
+    activos = {u: c for u, c in claves.items() if c}
+    if not activos:
+        return None
+    for u, c in activos.items():
+        if len(c) < 8:
+            raise RuntimeError(f"La clave de {u} es muy corta (minimo 8 caracteres): no se actualiza index.html.")
+    if 'diego' not in activos:
+        raise RuntimeError("Falta CLAVE_DIEGO: sin ella nadie con acceso completo podria entrar. No se actualiza index.html.")
+    # Llave del Cotizador (para abrirlo dentro del dashboard sin otra clave)
+    clave_cot = _clave_env('CLAVE_COTIZADOR')
+    llave_cot = _hashlib.pbkdf2_hmac('sha256', clave_cot.encode('utf-8'), _SAL_CLAVE, _ITER_CLAVE, 32) if clave_cot else None
+
+    def cifrar(llave, obj):
+        iv = os.urandom(12)
+        plano = json.dumps(obj, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+        return {'iv': _b64.b64encode(iv).decode(), 'ct': _b64.b64encode(AESGCM(llave).encrypt(iv, plano, None)).decode()}
+
+    paquetes = {'completo': app_data, 'fletes': paquete_fletes(app_data)}
+    llaves = {p: os.urandom(32) for p in paquetes}
+    usados = {USUARIOS[u]['paquete'] for u in activos}
+    out = {'v': 2, 'u': {}, 'p': {p: cifrar(llaves[p], paquetes[p]) for p in paquetes if p in usados}}
+    for u, clave in activos.items():
+        cfg = USUARIOS[u]
+        sal = (_SAL_USUARIO + u).encode('utf-8')
+        kek = _hashlib.pbkdf2_hmac('sha256', clave.encode('utf-8'), sal, _ITER_CLAVE, 32)
+        acceso = {'n': cfg['nombre'], 'p': cfg['paquete'], 'k': _b64.b64encode(llaves[cfg['paquete']]).decode(),
+                  't': cfg['pestanas'], 'pub': cfg['publico']}
+        if llave_cot is not None:
+            acceso['ck'] = _b64.b64encode(llave_cot).decode()
+        huella = _hashlib.sha256((_SAL_USUARIO + u).encode('utf-8')).hexdigest()[:24]
+        out['u'][huella] = cifrar(kek, acceso)
+    print(f"  Usuarios: {', '.join(sorted(activos))} (cotizador integrado: {'si' if llave_cot else 'no'})")
+    return out
+
+
 def escribir_datos_cifrados(app_data):
     """Reemplaza APP_DATA_ENC en index.html por los datos cifrados."""
-    enc = json.dumps(cifrar_datos(app_data), separators=(',', ':'))
+    v2 = cifrar_usuarios(app_data)
+    enc = json.dumps(v2 if v2 is not None else cifrar_datos(app_data), separators=(',', ':'))
     with open('index.html', encoding='utf-8') as f:
         html = f.read()
     marker, cierre = 'const APP_DATA_ENC=', ';/*END_APP_DATA_ENC*/'

@@ -115,6 +115,10 @@ jobs:
           CLAVE_DATOS: ${{ secrets.CLAVE_DATOS }}
           DEMANDA_TOKEN: ${{ secrets.DEMANDA_TOKEN }}
           FLETES_TOKEN: ${{ secrets.FLETES_TOKEN }}
+          CLAVE_DIEGO: ${{ secrets.CLAVE_DIEGO }}
+          CLAVE_ALEXIS: ${{ secrets.CLAVE_ALEXIS }}
+          CLAVE_JUAN: ${{ secrets.CLAVE_JUAN }}
+          CLAVE_COTIZADOR: ${{ secrets.CLAVE_COTIZADOR }}
 
       - name: Subir index.html actualizado
         if: steps.gate.outputs.run == 'si'
