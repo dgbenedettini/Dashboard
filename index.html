@@ -168,8 +168,8 @@ body.priv-on .priv{display:none !important;}
 .fl-hito{background:none;border:none;width:0;height:0;}
 .fl-hito-in{white-space:nowrap;font:800 12px sans-serif;color:#fff;padding:5px 8px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.5);display:inline-block;transform:translate(-50%,-115%);}
 .fl-hito-in small{display:block;font-weight:600;font-size:10.5px;opacity:.9;}
-.fl-hito-ini{background:#1f9d55 !important;border:2px solid #fff !important;transform:translate(-100%,-115%) !important;border-bottom-right-radius:0;}
-.fl-hito-fin{background:#2a313c !important;border:2px solid #fff !important;transform:translate(0,-115%) !important;border-bottom-left-radius:0;}
+.fl-hito-ini{background:#1f9d55 !important;border:2px solid #fff !important;transform:translate(calc(-100% - 6px),calc(-100% - 6px)) !important;border-bottom-right-radius:0;}
+.fl-hito-fin{background:#2a313c !important;border:2px solid #fff !important;transform:translate(6px,calc(-100% - 6px)) !important;border-bottom-left-radius:0;}
 .fl-nini{background:#1f9d55;}
 .fl-nfin{background:#2a313c;border:1px solid var(--bd2);}
 .fl-pag{margin-left:4px;align-self:center;}
@@ -2084,10 +2084,14 @@ function flDibujarMapa(){
     var ps=FL.puntos[v.numero];
     // INICIO y FIN del viaje, bien marcados
     var eIni=flEventos(v,'inicio')[0],eFin=flEventos(v,'fin')[0]||flEventos(v,'fin_auto')[0];
-    var pIni=eIni&&eIni.lat!==''?[eIni.lat,eIni.lon]:[ps[0][2],ps[0][3]];
+    // Se ubican en el primer y ultimo punto del recorrido: la posicion guardada al tocar "Iniciar" puede ser vieja
+    // (el celular da la ultima ubicacion conocida, que a veces es de horas antes y en otro lugar).
+    var pIni=[ps[0][2],ps[0][3]];
+    L.circleMarker(pIni,{radius:7,color:'#fff',weight:2,fillColor:'#1f9d55',fillOpacity:1,interactive:false}).addTo(m);
     L.marker(pIni,{icon:L.divIcon({className:'fl-hito',html:'<div class="fl-hito-in fl-hito-ini">▶ INICIO VIAJE<small>'+flDia(eIni?eIni.t:ps[0][1])+' '+flHora(eIni?eIni.t:ps[0][1])+'</small></div>',iconSize:null,iconAnchor:[0,0]}),interactive:false}).addTo(m);
     if(v.estado==='finalizado'){
-      var ul=ps[ps.length-1],pFin=eFin&&eFin.lat!==''?[eFin.lat,eFin.lon]:[ul[2],ul[3]];
+      var ul=ps[ps.length-1],pFin=[ul[2],ul[3]];
+      L.circleMarker(pFin,{radius:7,color:'#fff',weight:2,fillColor:'#2a313c',fillOpacity:1,interactive:false}).addTo(m);
       L.marker(pFin,{icon:L.divIcon({className:'fl-hito',html:'<div class="fl-hito-in fl-hito-fin">■ FINALIZÓ VIAJE<small>'+flDia(eFin?eFin.t:ul[1])+' '+flHora(eFin?eFin.t:ul[1])+(eFin&&eFin.tipo==='fin_auto'?' (automático)':'')+'</small></div>',iconSize:null,iconAnchor:[0,0]}),interactive:false}).addTo(m);
     }
     var nombres={};(v.paradas||[]).forEach(function(p){nombres[p.orden]=p.estancia||p.remito;});
