@@ -156,6 +156,23 @@ body.priv-on .priv{display:none !important;}
 .fl-aviso{margin-top:10px;padding:10px 12px;border:1px solid var(--a);background:var(--al);border-radius:10px;font-size:13.5px;line-height:1.5;}
 .fl-desv{border-color:var(--r);background:var(--rl);}
 .fl-nf{border-color:var(--a) !important;}
+.fl-mapwrap{position:relative;}
+.fl-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;}
+.fl-tools .fl-on{border-color:#ffd400;color:#ffd400;}
+.fl-medtxt{font-size:13px;color:var(--t2);}
+.fl-medtxt a{color:var(--b);}
+.fl-grande{position:fixed;inset:0;z-index:9999;background:var(--bg);padding:12px;display:flex;flex-direction:column;}
+.fl-grande .fl-mapa{flex:1;height:auto !important;}
+.fl-medtip{background:#ffd400;color:#000;border:none;font-weight:700;font-size:11px;padding:1px 5px;box-shadow:none;}
+.fl-medtip:before{display:none;}
+.fl-hito{background:none;border:none;width:0;height:0;}
+.fl-hito-in{white-space:nowrap;font:800 12px sans-serif;color:#fff;padding:5px 8px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.5);display:inline-block;transform:translate(-50%,-115%);}
+.fl-hito-in small{display:block;font-weight:600;font-size:10.5px;opacity:.9;}
+.fl-hito-ini{background:#1f9d55 !important;border:2px solid #fff !important;transform:translate(-100%,-115%) !important;border-bottom-right-radius:0;}
+.fl-hito-fin{background:#2a313c !important;border:2px solid #fff !important;transform:translate(0,-115%) !important;border-bottom-left-radius:0;}
+.fl-nini{background:#1f9d55;}
+.fl-nfin{background:#2a313c;border:1px solid var(--bd2);}
+.fl-pag{margin-left:4px;align-self:center;}
 .fl-pin{background:var(--b,#4a90e2);border:2px solid #fff;border-radius:50%;color:#fff;font:700 12px sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.5);}
 @media(max-width:768px){#t-fle .cg4{grid-template-columns:repeat(2,1fr);}.fl-row2{grid-template-columns:1fr;}.fl-mapa{height:320px;}.fl-pill.fl-act{margin-left:0;}}
 
@@ -1937,12 +1954,12 @@ function flVistaViajes(){
   var act=delMes.filter(function(v){return v.estado!=='anulado';});
   var nAnul=delMes.length-act.length;
   if(!FL.verAnulados)delMes=act;
-  var km=0,pagar=0,dif=0,ndif=0,curso=0,sinDatos=0;
+  var km=0,pagar=0,pagado=0,dif=0,ndif=0,curso=0,sinDatos=0;
   act.forEach(function(v){
     var k=flKmViaje(v)||flUltimoKm(v);
     if(v.estado==='en_curso')curso++;
     if(v.estado==='pendiente')sinDatos++;
-    if(k&&v.estado==='finalizado'){km+=k;pagar+=flKmPagar(v,k)*(v.tarifa||0);
+    if(k&&v.estado==='finalizado'){km+=k;var mt=flKmPagar(v,k)*(v.tarifa||0);if(v.pagado)pagado+=mt;else pagar+=mt;
       if(v.km_cobrados!==''&&v.km_cobrados!=null){dif+=v.km_cobrados-k;if(Math.abs(v.km_cobrados-k)/k>0.05)ndif++;}}
   });
   var sel='<select class="fl-in fl-mes" onchange="FL.mes=+this.value;FL.sel=null;flPintar()">'
@@ -1951,7 +1968,7 @@ function flVistaViajes(){
   var h='<div class="fl-mesbar">Período: '+sel+(nAnul?'<label class="fl-chk" style="margin-left:12px"><input type="checkbox"'+(FL.verAnulados?' checked':'')+' onchange="FL.verAnulados=this.checked;flPintar()"> Ver anulados ('+nAnul+')</label>':'')+'</div><div class="cg4">'
     +'<div class="cc"><div class="ccl">Viajes</div><div class="ccv">'+act.length+'</div><div class="ccp">'+curso+' en curso · '+sinDatos+' sin salir</div></div>'
     +'<div class="cc"><div class="ccl">Km GPS</div><div class="ccv">'+flN(km)+'</div><div class="ccp">viajes finalizados, ida + vuelta</div></div>'
-    +'<div class="cc"><div class="ccl">A pagar fletes</div><div class="ccv">'+flGs(pagar)+'</div><div class="ccp">(km GPS − desvíos) × tarifa</div></div>'
+    +'<div class="cc"><div class="ccl">Pendiente de pago</div><div class="ccv">'+flGs(pagar)+'</div><div class="ccp">ya pagado: '+flGs(pagado)+'</div></div>'
     +'<div class="cc"><div class="ccl">Dif. km cobrados</div><div class="ccv '+(dif>0?'amb':'')+'">'+(dif>0?'+':'')+flN(dif)+' km</div><div class="ccp">'+ndif+' viaje'+(ndif===1?'':'s')+' con diferencia &gt; 5%</div></div>'
     +'</div>';
   h+='<div class="card" style="margin-bottom:14px"><div class="ct">Viajes — clic en un viaje para ver el recorrido</div><div class="tw2"><table><thead><tr>'
@@ -1966,7 +1983,7 @@ function flVistaViajes(){
     h+='<tr class="fl-row'+(FL.sel===v.numero?' fl-sel':'')+'" onclick="flVer('+v.numero+')">'
       +'<td>#'+('000'+v.numero).slice(-4)+'</td><td>'+flEsc(flFechaTxt(v.fecha).slice(0,5))+'</td><td>'+flEsc(v.fletero)+'</td><td>'+dest+'</td>'
       +'<td class="r">'+flN(flLitros(v))+'</td><td class="r">'+flKm(k)+'</td><td class="r'+difCl+'">'+(cob?flKm(v.km_cobrados):'—')+'</td>'
-      +'<td class="r">'+(k&&v.estado==='finalizado'?flGs(flKmPagar(v,k)*(v.tarifa||0)):'—')+'</td><td><span class="badge '+e.c+'">'+flEsc(e.t)+'</span></td></tr>';
+      +'<td class="r">'+(k&&v.estado==='finalizado'?flGs(flKmPagar(v,k)*(v.tarifa||0)):'—')+'</td><td><span class="badge '+e.c+'">'+flEsc(e.t)+'</span>'+(v.pagado?' <span class="badge bg">Pagado</span>':'')+'</td></tr>';
   });
   h+='</tbody></table></div></div>';
   if(FL.sel)h+=flDetalle(FL.datos.viajes.filter(function(v){return v.numero===FL.sel;})[0]);
@@ -2004,19 +2021,25 @@ function flDetalle(v){
     +(ini?' · '+flHora(ini.t)+(fin?' → '+flHora(fin.t)+(flDia(fin.t)!==flDia(ini.t)?' ('+flDia(fin.t)+')':''):''):'')+'</div>';
   if(!ps)h+='<div class="fl-mapa fl-msg">Cargando recorrido…</div>';
   else if(ps.length<2)h+='<div class="fl-mapa fl-msg">'+(v.estado==='pendiente'?'El chofer todavía no inició el viaje.':'Todavía no llegaron puntos del recorrido (se suben cuando el celular tiene señal).')+'</div>';
-  else h+='<div class="fl-mapa" id="flMapa"></div><div class="fl-ley"><span><i style="background:#4a90e2"></i>Ida</span><span><i style="background:#e0982f"></i>Entre paradas</span><span><i style="background:#2fa06f"></i>Vuelta</span><span><i style="background:#e05656"></i>Desvío descontado</span><span>'+flN(ps.length)+' puntos GPS</span></div>'+flPanelDesvio(v);
+  else h+='<div class="fl-mapwrap'+(FL.grande?' fl-grande':'')+'" id="flMapWrap"><div class="fl-tools">'
+    +'<button class="chgbtn'+(FL.med?' fl-on':'')+'" onclick="flMedir()">📏 '+(FL.med?'Terminar medición':'Medir distancia')+'</button>'
+    +'<button class="chgbtn" onclick="flGrande()">'+(FL.grande?'✕ Cerrar mapa grande':'⛶ Ampliar mapa')+'</button>'
+    +'<span class="fl-medtxt" id="flMedTxt">'+(FL.med?flMedTexto():'')+'</span></div>'
+    +'<div class="fl-mapa" id="flMapa"></div></div><div class="fl-ley"><span><i style="background:#4a90e2"></i>Ida</span><span><i style="background:#e0982f"></i>Entre paradas</span><span><i style="background:#2fa06f"></i>Vuelta</span><span><i style="background:#e05656"></i>Desvío descontado</span><span>'+flN(ps.length)+' puntos GPS</span></div>'+flPanelDesvio(v);
   h+='<div class="fl-acc">';
   if(v.estado!=='anulado')h+='<button class="chgbtn" onclick="flWhats('+v.numero+')">Enviar link al chofer (WhatsApp)</button><button class="chgbtn" onclick="flCopiar('+v.numero+')">Copiar link</button>';
   if(v.estado!=='anulado')h+='<button class="chgbtn neg" onclick="flAnular('+v.numero+')">Anular viaje</button>';
   h+='</div></div><div>';
   // Paradas
   h+='<div class="card" style="margin-bottom:14px"><div class="ct">Paradas</div>';
-  flParadas(v).forEach(function(p){
+  h+='<div class="fl-par fl-hrow"><span class="fl-n fl-nini">▶</span><div><b>INICIO VIAJE</b><div class="fl-sub">'+(ini?flDia(ini.t)+' '+flHora(ini.t):'El chofer todavía no inició el viaje')+'</div></div></div>';
+  var _par=flParadas(v);_par.forEach(function(p){
     var d=desc[p.orden];
     h+='<div class="fl-par"><span class="fl-n'+(d?'':' fl-n0')+'">'+p.orden+'</span><div><b>'+flEsc(p.estancia||'—')+'</b> · '+flEsc(p.cliente)
       +' · Rto '+flEsc(p.remito)+(p.litros?' · '+flN(p.litros)+' L':'')
       +'<div class="fl-sub">'+(d?'Descargó '+flDia(d.t)+' '+flHora(d.t)+(d.lat!==''?' · <a href="https://www.google.com/maps?q='+d.lat+','+d.lon+'" target="_blank" rel="noopener">ver punto</a>':''):'Sin marcar descarga')+'</div></div></div>';
   });
+  h+='<div class="fl-par fl-hrow"><span class="fl-n fl-nfin">■</span><div><b>FINALIZÓ VIAJE</b><div class="fl-sub">'+(fin?flDia(fin.t)+' '+flHora(fin.t)+(fin.tipo==='fin_auto'?' (se cortó solo a las 24 h)':''):(v.estado==='en_curso'?'Todavía en viaje':'—'))+'</div></div></div>';
   h+='</div>';
   // Liquidacion
   var k=flKmViaje(v)||flUltimoKm(v);
@@ -2034,7 +2057,9 @@ function flDetalle(v){
   h+='<span class="t">Tarifa acordada <span class="fl-tag">'+flN(flLitros(v))+' L</span></span><span class="r"><input class="fl-in fl-num" id="flTar" inputmode="numeric" value="'+(v.tarifa||'')+'"> Gs/km</span>';
   if(k)h+='<span class="t fl-tot">A pagar ('+(dsc.length?'km a pagar':'km GPS')+')</span><span class="r fl-tot">'+flGs(kp*(v.tarifa||0))+'</span>';
   if(cob&&k)h+='<span class="t fl-sm">Si se pagara lo cobrado</span><span class="r fl-sm">'+flGs(v.km_cobrados*(v.tarifa||0))+'</span>';
-  h+='</div><div class="fl-acc"><button class="chgbtn" onclick="flGuardarLiq('+v.numero+')">Guardar km cobrados y tarifa</button></div></div>';
+  h+='</div><div class="fl-acc"><button class="chgbtn" onclick="flGuardarLiq('+v.numero+')">Guardar km cobrados y tarifa</button>'
+    +(v.estado==='anulado'?'':(v.pagado?'<span class="badge bg fl-pag">✓ Pagado el '+flEsc(flFechaTxt(v.pagado))+'</span><button class="chgbtn" onclick="flPagado('+v.numero+',false)">Desmarcar pago</button>'
+      :'<button class="fl-btn" onclick="flPagado('+v.numero+',true)">Marcar como pagado</button>'))+'</div></div>';
   h+='</div></div>';
   return h;
 }
@@ -2057,12 +2082,20 @@ function flDibujarMapa(){
         .bindTooltip(flEsc(t.de)+' → '+flEsc(t.a)+': '+flKm(t.km)+' km');
     });
     var ps=FL.puntos[v.numero];
-    L.circleMarker([ps[0][2],ps[0][3]],{radius:7,color:'#fff',fillColor:'#2a313c',fillOpacity:1,weight:2}).addTo(m).bindTooltip('Salida '+flHora(ps[0][1]));
+    // INICIO y FIN del viaje, bien marcados
+    var eIni=flEventos(v,'inicio')[0],eFin=flEventos(v,'fin')[0]||flEventos(v,'fin_auto')[0];
+    var pIni=eIni&&eIni.lat!==''?[eIni.lat,eIni.lon]:[ps[0][2],ps[0][3]];
+    L.marker(pIni,{icon:L.divIcon({className:'fl-hito',html:'<div class="fl-hito-in fl-hito-ini">▶ INICIO VIAJE<small>'+flDia(eIni?eIni.t:ps[0][1])+' '+flHora(eIni?eIni.t:ps[0][1])+'</small></div>',iconSize:null,iconAnchor:[0,0]}),interactive:false}).addTo(m);
+    if(v.estado==='finalizado'){
+      var ul=ps[ps.length-1],pFin=eFin&&eFin.lat!==''?[eFin.lat,eFin.lon]:[ul[2],ul[3]];
+      L.marker(pFin,{icon:L.divIcon({className:'fl-hito',html:'<div class="fl-hito-in fl-hito-fin">■ FINALIZÓ VIAJE<small>'+flDia(eFin?eFin.t:ul[1])+' '+flHora(eFin?eFin.t:ul[1])+(eFin&&eFin.tipo==='fin_auto'?' (automático)':'')+'</small></div>',iconSize:null,iconAnchor:[0,0]}),interactive:false}).addTo(m);
+    }
     var nombres={};(v.paradas||[]).forEach(function(p){nombres[p.orden]=p.estancia||p.remito;});
     flEventos(v,'descarga').forEach(function(e){
       if(e.lat===''||e.lon==='')return;
       L.marker([e.lat,e.lon],{icon:L.divIcon({className:'fl-pin',html:'<span>'+e.parada+'</span>',iconSize:[24,24]})})
-        .addTo(m).bindTooltip(flEsc(nombres[e.parada]||'')+' · descargó '+flHora(e.t));
+        .addTo(m).bindTooltip(flEsc(nombres[e.parada]||'')+' · descargó '+flHora(e.t))
+        .on('click',function(ev){m.fire('click',{latlng:ev.latlng});}); // al medir o marcar desvio, el clic sobre el pin cuenta igual
     });
     // Desvios ya descontados (rojo)
     (v.descuentos||[]).forEach(function(d,i){
@@ -2081,8 +2114,11 @@ function flDibujarMapa(){
     if(FL._mv&&FL._mv.n===v.numero)m.setView(FL._mv.c,FL._mv.z);
     else if(todo.length)m.fitBounds(todo,{padding:[20,20]});
     m.on('moveend',function(){FL._mv={n:v.numero,c:m.getCenter(),z:m.getZoom()};});
-    m.getContainer().style.cursor=M&&M.b==null?'crosshair':'';
+    m.getContainer().style.cursor=(M&&M.b==null)||FL.med?'crosshair':'';
+    flMedDibujar();
+    setTimeout(function(){try{m.invalidateSize();}catch(e){}},50);
     m.on('click',function(ev){
+      if(FL.med){FL.med.pts.push([ev.latlng.lat,ev.latlng.lng]);flMedDibujar();return;}
       var bi=0,bd=1e9;ps.forEach(function(p,i){var d=Math.abs(p[2]-ev.latlng.lat)+Math.abs(p[3]-ev.latlng.lng);if(d<bd){bd=d;bi=i;}});
       var best=ps[bi];
       if(M&&M.b==null){flClickDesvio(v,bi);return;}
@@ -2113,7 +2149,7 @@ function flPanelDesvio(v){
     +'<button class="chgbtn" onclick="FL.marca=null;flPintar()">Cancelar</button></div>';
   return h+'</div>';
 }
-function flMarcar(n){FL.marca={n:n};flPintar();}
+function flMarcar(n){FL.marca={n:n};FL.med=null;flPintar();}
 function flClickDesvio(v,i){
   var M=FL.marca;if(!M)return;
   if(M.a==null){M.a=i;flPintar();return;}
@@ -2148,6 +2184,28 @@ function flBorrarDesvio(n,id){
   if(!confirm('¿Quitar este descuento? Los km vuelven a sumarse al viaje.'))return;
   flApi({accion:'borrar_descuento',numero:n,id:id}).then(function(){return flCargar();}).catch(function(e){alert('No se pudo quitar: '+e.message);});
 }
+// ── Medir distancias en el mapa (no se guarda nada) ──
+function flMedir(){FL.med=FL.med?null:{pts:[]};if(FL.med)FL.marca=null;flPintar();}
+function flGrande(){FL.grande=!FL.grande;flPintar();}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&FL.grande){FL.grande=false;flPintar();}});
+function flMedTexto(){
+  var P=FL.med?FL.med.pts:[];if(!P.length)return 'Hacé clic en el mapa en el punto A, después en B, C…';
+  var tot=0,seg=[];for(var i=1;i<P.length;i++){var d=flDist([0,0,P[i-1][0],P[i-1][1]],[0,0,P[i][0],P[i][1]]);tot+=d;seg.push(flKm1(d));}
+  return '<b>'+flKm1(tot)+' km</b>'+(seg.length>1?' ('+seg.join(' + ')+')':'')+' · <a href="#" onclick="FL.med.pts.pop();flMedDibujar();return false;">deshacer</a> · <a href="#" onclick="FL.med.pts=[];flMedDibujar();return false;">borrar</a>';
+}
+function flMedDibujar(){
+  var m=FL.mapa;if(!m)return;
+  if(FL._medCapa){m.removeLayer(FL._medCapa);FL._medCapa=null;}
+  var t=$$('flMedTxt');if(t)t.innerHTML=FL.med?flMedTexto():'';
+  if(!FL.med||!FL.med.pts.length)return;
+  var g=L.layerGroup().addTo(m),P=FL.med.pts,acu=0;FL._medCapa=g;
+  if(P.length>1)L.polyline(P,{color:'#ffd400',weight:3,dashArray:'6 6',interactive:false}).addTo(g);
+  P.forEach(function(p,i){
+    if(i)acu+=flDist([0,0,P[i-1][0],P[i-1][1]],[0,0,p[0],p[1]]);
+    L.circleMarker(p,{radius:5,color:'#000',weight:1,fillColor:'#ffd400',fillOpacity:1,interactive:false}).addTo(g)
+      .bindTooltip(String.fromCharCode(65+(i%26))+(i?' · '+flKm1(acu)+' km':''),{permanent:true,direction:'top',className:'fl-medtip'});
+  });
+}
 function flLeaflet(cb){
   if(window.L&&window.L.map)return cb();
   if(FL._llCb){FL._llCb.push(cb);return;}
@@ -2164,6 +2222,15 @@ function flGuardarLiq(n){
   flApi({accion:'editar_viaje',viaje:{numero:n,km_cobrados:kc,tarifa:ta}}).then(function(){
     var v=FL.datos.viajes.filter(function(x){return x.numero===n;})[0];
     if(v){v.km_cobrados=kc===''?'':+kc;v.tarifa=ta===''?'':+ta;}flPintar();
+  }).catch(function(e){alert('No se pudo guardar: '+e.message);});
+}
+function flPagado(n,si){
+  var f='';
+  if(si){f=prompt('Fecha de pago del flete (dd/mm/aaaa):',flHoy());if(f===null)return;f=f.trim();
+    if(!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(f)){alert('Fecha con formato dd/mm/aaaa.');return;}}
+  else if(!confirm('¿Desmarcar el pago de este flete?'))return;
+  flApi({accion:'editar_viaje',viaje:{numero:n,pagado:f}}).then(function(){
+    var v=FL.datos.viajes.filter(function(x){return x.numero===n;})[0];if(v)v.pagado=f;flPintar();
   }).catch(function(e){alert('No se pudo guardar: '+e.message);});
 }
 function flAnular(n){
